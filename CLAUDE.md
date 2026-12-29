@@ -35,6 +35,7 @@ Find, check the gates, score, research the employer and one person there, build,
 | Rules | `RULEBOOK.md` |
 | Method and guides | `knowledge/` (fit, CV, letter, messages, portals, interviews) |
 | The person's facts | `master-cv/master-cv-v1.md`; new ones arrive through `profile-updates.md` |
+| The person's documents | `reference-docs/`: old CVs, certificates, whatever they put there. `python scripts/setup/read_cv.py reference-docs` reads them; nobody changes them. What stands in them counts only after the person confirmed it for the master CV |
 | The person's settings | `search-and-apply/profile.json` (read by the scripts), `search-and-apply/config.md` (standing answers), `search-and-apply/lanes.md`, `search-and-apply/questions.md` |
 | Job boards | `search-and-apply/sources.md` |
 | Applications | `cvs/<company>/<role>/`; notes on the employer in `search-and-apply/<company>/` |

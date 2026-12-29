@@ -7,6 +7,7 @@ Runs before Write and Edit and before shell commands that change files. It prote
   cv.tex, cover_letter.tex only after step 7 of the setup and the pack gate (GATE STATUS: PASSED in the company's checkpoint.md)
   state/*.json, packets    only through the scripts; the person's ticks and approvals are never written by an agent
   the never-claim list     lines are added freely, removed only when the person agrees
+  the person's documents   what lies in reference-docs/ is read; a change or a deletion needs the person's yes
   rules, hooks, scripts    the person sees and allows each change; never in a scheduled run
   LinkedIn mode            the person confirms a change towards draft or live
   order                    no stray, temporary or script files outside state/tmp/, no git command that deletes personal files
@@ -29,7 +30,7 @@ TOP_FILES = {"readme.md", "start-here.md", "setup.md", "claude.md", "claude.loca
 SYSTEM = re.compile(r"^(?:\.claude/|\.github/|scripts/|tests/|templates/|example/|(?:rulebook|claude|agents)\.md$|\.git(?:ignore|attributes)$)", re.I)
 STRAY = re.compile(r"^(?:tmp[_.-].*|temp[_.-].*|scratch.*|audit-.*\.md|report-.*\.md|session-.*\.md|.*\.(?:tmp|temp|bak|orig|old|swp|log)|.*~)$", re.I)
 CODE = (".py", ".sh", ".ps1", ".bat", ".cmd", ".js", ".mjs", ".cjs", ".ts", ".vbs", ".rb", ".pl", ".applescript")
-PERSONAL = {"cvs", "state", "master-cv", "interviews", "search-and-apply", "knowledge", "templates", "example", "scripts", ".claude", ".git", "."}
+PERSONAL = {"cvs", "state", "master-cv", "reference-docs", "interviews", "search-and-apply", "knowledge", "templates", "example", "scripts", ".claude", ".git", "."}
 GATE = re.compile(r"GATE STATUS\W{0,6}([A-Za-z]+)", re.I)
 MODES = ("off", "draft", "live")
 
@@ -73,6 +74,8 @@ def judge(rel: str, how: str, new_text, agent: str, tool: str = "") -> None:
             h.ask(f"This deletes the folder {rel} with everything in it, for good. The pipeline itself never deletes; old material goes to state/archive/ (Rule 144).")
         if low in ("profile-updates.md", NEVER, "search-and-apply/profile.json", "search-and-apply/config.md"):
             h.ask(f"This deletes {rel}, a file of the person that the pipeline needs.")
+        if low.startswith("reference-docs/") and exists:
+            h.ask(f"This deletes {rel}, one of your own documents, or moves it away.")
         return
 
     if low == MASTER:
@@ -119,6 +122,9 @@ def judge(rel: str, how: str, new_text, agent: str, tool: str = "") -> None:
                     for t in (h.current_text(path), new_text or ""))
         if old - new or new_text is None:
             h.ask("This takes something off the list of things that may never be claimed (Rule 98). Allow it only if it is true for you now.")
+
+    if low.startswith("reference-docs/") and path.is_file():
+        h.ask(f"This changes {rel}, one of your own documents. They are only read here; allow it only if you asked for the change.")
 
     if low == "search-and-apply/profile.json" and new_text is not None:
         before, after = linkedin_mode(h.current_text(path)) or "off", linkedin_mode(new_text)

@@ -28,7 +28,7 @@ Set up Wayseeker on this computer for me. It is a job search assistant for Claud
 5. At the end tell me what only I can do, and exactly what to click and type next.
 ```
 
-**4. Answer Claude.** It looks at your computer, installs what is missing (up to 2 GB), tests everything with an invented person, and then asks about your work and your wishes. Have your CV ready as a file. Plan about two hours, of which you are needed for one. You can stop at any time: open the folder in Claude again and type `/setup`.
+**4. Answer Claude.** It looks at your computer, installs what is missing (up to 2 GB), tests everything with an invented person, and then asks about your work and your wishes. Have your CV ready as a file: drop it into the conversation when Claude asks for it, or put it into the folder `reference-docs`, together with older CVs, certificates and your LinkedIn profile as a PDF. Plan about two hours, of which you are needed for one. You can stop at any time: open the folder in Claude again and type `/setup`.
 
 You have cloned or downloaded this folder already? Open it in Claude and paste the same text, or type `/setup`. `START-HERE.md` is this page in short, for reading offline.
 
@@ -98,7 +98,7 @@ If you would rather type an approval yourself, open a terminal in this folder. T
 
 ## Your data
 
-- Your CV, facts, applications, answers and contacts lie **in this folder on your computer**. This project has no server and no copy of them. `.gitignore` keeps them out of git, and `python scripts/doctor.py` warns you if one of them was added all the same.
+- Your documents, facts, applications, answers and contacts lie **in this folder on your computer**. This project has no server and no copy of them. `.gitignore` keeps them out of git, and `python scripts/doctor.py` warns you if one of them was added all the same.
 - The project collects nothing: no telemetry, no account, no server.
 - What Claude reads while it works goes to Anthropic, as in every session with Claude; your plan and your settings there decide what happens with it ([privacy settings](https://claude.ai/settings/data-privacy-controls)). If you connect Gmail, Claude can read your mail during a session.
 - Employers get what you approved, nothing else.

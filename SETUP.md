@@ -130,9 +130,10 @@ It does not work, or they do not want it: `python scripts/setup/progress.py set 
 Seven small groups, one after the other, never all at once unless they ask for it, and at most three questions in one message. What stayed open comes back before the next group begins. Offer choices where you can, and give the example, so that they see how exact an answer should be. "I do not know" and "later" are good answers, except in the groups marked as needed.
 
 **Group 1, needed: CV and direction.**
-"Drop your CV into this window, or tell me where it lies. Older versions and the PDF of your LinkedIn profile help too. And in two sentences: what work are you looking for?"
+First `python scripts/setup/read_cv.py reference-docs`: perhaps they have put documents into that folder already. Then say what you found, and ask only for what is missing. Nothing there:
+"Drop your CV into this window, or put it into the folder `reference-docs` and tell me. Older versions, certificates and the PDF of your LinkedIn profile help too. And in two sentences: what work are you looking for?" Give the full path of the folder on their computer.
 *Example: "I do payroll and want to stay in it, but in a company with normal hours."*
-Read each file: `python scripts/setup/read_cv.py "<file>" --out state/tmp/cv-1.txt`. The original stays where it is. What the CV says you do not ask again: read it out and ask whether it is still right. No CV at all: that is fine, step 7 is then a longer talk.
+The same command reads everything in the folder and says which pictures you look at yourself. A file that lies elsewhere: `python scripts/setup/read_cv.py "<file>" --out state/tmp/cv-1.txt`. The originals stay where and as they are. A passport, permit, bank or tax paper among them: leave it unread and say that it is not needed. What the CV says you do not ask again: read it out and ask whether it is still right. No CV at all: that is fine, step 7 is then a longer talk.
 
 **Group 2, needed: name and contact.**
 First name and last name as in the passport, and which is which; the email address they read every day; phone with country code; city and country. Street and postal code only if they like: some forms demand them. Addresses of LinkedIn and of a page of their own.
@@ -179,7 +180,7 @@ The questions of `questions.md` (about yourself, why do you leave, a gap) may wa
 
 `master-cv/master-cv-v1.md` holds every fact about the person once. Every application is built from it and from nothing else, so it is worth the half hour.
 
-1. **Fill it from their CV**, section by section. Take facts, leave out praise such as "motivated team player". What an employer does comes from them or from the employer's page, never from the name. Section 4 needs this form, because the scripts read it: `### 4.1 <Job title> -- <Employer>`, then `- Dates: Mar 2024 -- Present`.
+1. **Fill it from their CV**, section by section, and the licences and courses from their certificates: exact name, who gave it, when; no birth date and no identity number. Take facts, leave out praise such as "motivated team player". What an employer does comes from them or from the employer's page, never from the name. Section 4 needs this form, because the scripts read it: `### 4.1 <Job title> -- <Employer>`, then `- Dates: Mar 2024 -- Present`.
 2. **Ask about each job**, three questions: What did you do most of the day? What is better because of your work, and how do you know? Who else was part of it?
    *Example: "On our test system the search took eight seconds, after my change one. I measured it myself."*
 3. **Keep the size.** "Helped" stays "helped". What a colleague did is not theirs. A number stands there only when they can explain it; an estimate is called one. **Where it was measured stands in the same sentence**: on a test system, in one shop, over one month. Ask for it. A result from a test is never written as if it were so every day.

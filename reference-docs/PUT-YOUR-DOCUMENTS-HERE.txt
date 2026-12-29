@@ -1,0 +1,16 @@
+Put your documents into this folder:
+
+- your CV, older versions too
+- your LinkedIn profile, saved as a PDF
+- certificates, diplomas, licences, reference letters from employers
+- anything else that shows what you have done
+
+PDF, Word (.docx), LibreOffice (.odt), plain text and photos (.jpg, .png) work. Save an old Word file (.doc), a Pages file,
+an RTF file or an iPhone photo (.heic) as PDF first.
+
+Then tell Claude: "I have put my documents into the folder."
+
+Your documents stay in this folder. Git leaves them out, so they are not uploaded with Wayseeker. Claude reads them and does
+not change them; what it reads goes to Anthropic, as in every conversation with Claude.
+
+Passport, residence permit, bank and tax papers do not belong here. Wayseeker does not need them.

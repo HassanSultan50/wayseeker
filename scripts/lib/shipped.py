@@ -11,10 +11,11 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 
 PERSONAL = (
-    "master-cv/*", "knowledge/never-claim.txt", "knowledge/company-*.md", "search-and-apply/profile.json", "search-and-apply/config.md",
+    "master-cv/*", "reference-docs/*", "knowledge/never-claim.txt", "knowledge/company-*.md", "search-and-apply/profile.json", "search-and-apply/config.md",
     "search-and-apply/lanes.md", "search-and-apply/questions.md", "search-and-apply/*/*", "cvs/*", "interviews/*", "profile-updates.md",
     "state/*", ".claude/settings.local.json", "claude.local.md", ".mcp.json", ".env", ".env.*", "*/.env", "*.pdf", "*.doc", "*.docx", "*.odt", "*.rtf", "*.pages",
 )
+OURS = {"reference-docs/put-your-documents-here.txt"}   # the note that says what the folder is for
 SKIP_FOLDERS = {".git", ".venv", "venv", ".tools", "node_modules", "__pycache__", ".playwright-mcp", ".idea", ".vscode"}
 BINARY = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".heic", ".ico", ".pdf", ".zip", ".gz", ".tgz", ".woff", ".woff2", ".ttf", ".otf", ".mp4",
           ".webm", ".pyc", ".docx", ".doc", ".odt", ".pages", ".sqlite", ".db"}
@@ -22,7 +23,7 @@ BINARY = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".heic", ".ico", ".pdf", ".z
 
 def personal(name: str) -> bool:
     """Whether a path from the root, with forward slashes, belongs to the person. Capitals do not matter, as on Windows and macOS."""
-    return any(fnmatchcase(name.lower(), pattern) for pattern in PERSONAL)
+    return name.lower() not in OURS and any(fnmatchcase(name.lower(), pattern) for pattern in PERSONAL)
 
 
 def tree(root: Path) -> list:

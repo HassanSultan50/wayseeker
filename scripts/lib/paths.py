@@ -40,6 +40,8 @@ SOURCES = SEARCH / "sources.md"
 MASTER_CV = ROOT / "master-cv" / "master-cv-v1.md"
 NEVER_CLAIM = ROOT / "knowledge" / "never-claim.txt"
 PROFILE_UPDATES = ROOT / "profile-updates.md"
+DOCUMENTS = ROOT / "reference-docs"   # what the person puts there: old CVs, certificates. It is read, never changed
+DOCUMENTS_NOTE = "PUT-YOUR-DOCUMENTS-HERE.txt"   # the one file there that belongs to Wayseeker
 CVS = ROOT / "cvs"
 INTERVIEWS = ROOT / "interviews"
 

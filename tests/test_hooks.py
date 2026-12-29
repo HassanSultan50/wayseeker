@@ -376,6 +376,18 @@ class Files(Hooks):
         self.asks(self.hook, *self.file(name, self.read(name).replace("SAP\n", "")), says="Rule 98")
         self.asks(self.hook, "Bash", {"command": f"rm {name}"})
 
+    def test_the_persons_documents_are_only_read(self):
+        name = "reference-docs/Zeugnis 2019.txt"
+        self.passes(self.hook, *self.file(name))   # a new one may be put there
+        self.write(name, "x")
+        self.asks(self.hook, *self.file(name, "y"), says="your own documents")
+        self.asks(self.hook, *self.edited(name, "x", "y"), says="your own documents")
+        for command in (f'rm "{name}"', "rm -rf reference-docs", f'mv "{name}" state/tmp/'):
+            self.asks(self.hook, "Bash", {"command": command}, says="deletes")
+        self.asks(self.hook, "PowerShell", {"command": f'Remove-Item "{name}"'}, says="deletes")
+        self.passes(self.hook, "Bash", {"command": "python scripts/setup/read_cv.py reference-docs"})
+        self.passes(self.hook, "Bash", {"command": f'cp "{name}" state/tmp/'})
+
     def test_order_in_the_folder(self):
         for name in ("report-today.md", "notes.txt", "helper.py", "scripts2/x.py", "knowledge/tmp_x.md", "search-and-apply/aurora-textil/page.html", "state/x.log"):
             self.stops(self.hook, *self.file(name))

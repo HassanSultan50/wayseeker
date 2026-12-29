@@ -7,7 +7,7 @@ Wayseeker is a job search assistant that runs in Claude on your own computer. It
 - A computer with Windows 10 or 11, macOS 13 or newer, or Linux, and about 3 GB of free space.
 - A paid Claude plan (Pro or larger).
 - Chrome or Edge. If there is none, Chrome is installed.
-- Your CV as a file (Word or PDF), if you have one.
+- Your CV as a file (Word or PDF), if you have one. Certificates and your LinkedIn profile as a PDF help too.
 - About two hours, of which you are needed for one. You can stop at any time.
 
 ## Three steps
@@ -39,7 +39,8 @@ Claude first finds out what kind of computer you have. Then it installs what is 
 - Claude may ask you to close the app completely, open it again and choose the new folder. It tells you exactly how.
 - If you use Gmail and want it connected: sign in at Google yourself. Other mail services work without a connection.
 - The Claude extension for Chrome or Edge: add it and sign in with the same account.
-- Your CV, your answers, and your yes to every line of your facts.
+- Your documents: drop them into the conversation when Claude asks for your CV, or put them into the folder `reference-docs` inside `wayseeker` and say so.
+- Your answers, and your yes to every line of your facts.
 
 Claude never needs your password. If something asks for one, type it only into the window of the program or the page it belongs to, never into the conversation.
 

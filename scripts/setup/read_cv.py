@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""The text of a CV that the person already has: PDF, Word (.docx), LibreOffice (.odt) or plain text.
+"""The text of a CV and other documents that the person already has: PDF, Word (.docx), LibreOffice (.odt) or plain text.
 
-    python scripts/setup/read_cv.py "state/tmp/my-cv.docx"
-    python scripts/setup/read_cv.py "state/tmp/my-cv.pdf" --out state/tmp/cv-text.txt
+    python scripts/setup/read_cv.py reference-docs                  (every document in this folder; each text goes to state/tmp/documents/)
+    python scripts/setup/read_cv.py "D:/Papers/my cv.pdf" --out state/tmp/cv-1.txt          (one file, wherever it lies)
 
-It only reads; the file stays as it is and where it is. A LinkedIn profile saved as PDF works too. When a PDF holds
+It only reads; the files stay as they are and where they are. A LinkedIn profile saved as PDF works too. When a PDF holds
 pictures of pages and no text (a scan), the pages are saved as pictures in state/tmp/ and named, so that Claude can look at them.
 """
 import argparse
@@ -19,7 +19,10 @@ import paths  # noqa: E402
 
 LIMIT = 60 * 1024 * 1024   # one part of a Word file is never this large; a trap file is
 SAVE_AS = {".doc": "an old Word file", ".rtf": "an RTF file", ".pages": "a Pages file", ".wps": "a WPS file", ".wpd": "a WordPerfect file"}
-PICTURES = (".png", ".jpg", ".jpeg", ".webp", ".heic", ".gif", ".bmp", ".tif", ".tiff")
+PICTURES = (".png", ".jpg", ".jpeg", ".webp", ".gif")
+OTHER_PICTURES = (".heic", ".heif", ".avif", ".bmp", ".tif", ".tiff")   # an iPhone takes .heic; the Read tool does not show these
+LEFTOVERS = {"thumbs.db", "desktop.ini", paths.DOCUMENTS_NOTE.lower()}
+MOST = 60   # a folder with more files is somebody's whole archive, not what they chose for applications
 
 
 def part(archive: zipfile.ZipFile, name: str):
@@ -201,19 +204,26 @@ def odt(archive: zipfile.ZipFile) -> str:
 
 # --- PDF ------------------------------------------------------------------------------------------------
 
-def pdf(file: Path) -> str:
+def pdf(file: Path, label: str) -> str:
+    """The text of a PDF. Of a scan the pages are saved as pictures, <label>-page-1.png and so on."""
     import text_tools
-    with text_tools.open_pdf(file) as doc:
+    try:
+        opened = text_tools.open_pdf(file)
+    except paths.PipelineError as e:
+        if isinstance(e.__cause__, ImportError):
+            raise   # the package is missing, the file may be fine
+        raise paths.PipelineError(f"{file.name} cannot be opened as a PDF. It may be damaged: open it, print or save it as a new PDF, and give me that one") from e
+    with opened as doc:
         if doc.needs_pass:
             raise paths.PipelineError("this PDF is locked with a password. Open it, save or print it as a new PDF without a password, and give me that one")
         pages = [text_tools.clean_pdf_text(page.get_text("text")) for page in doc]
         if sum(len(re.sub(r"\s", "", p)) for p in pages) < 40 * max(1, len(pages)):
             pictures = []
-            paths.TMP.mkdir(parents=True, exist_ok=True)
             for n, page in enumerate(doc, 1):
                 if n > 8:
                     break
-                picture = paths.TMP / f"cv-page-{n}.png"
+                picture = paths.TMP / f"{label}-page-{n}.png"
+                picture.parent.mkdir(parents=True, exist_ok=True)
                 page.get_pixmap(dpi=140).save(str(picture))
                 pictures.append(paths.rel(picture))
             raise paths.PipelineError("this PDF holds pictures of the pages and no text (a scan). The pages are saved as pictures: "
@@ -224,10 +234,10 @@ def pdf(file: Path) -> str:
     return text + ("\n\nLinks behind words of this file:\n" + "\n".join(hidden) if hidden else "")
 
 
-def read(file: Path) -> str:
+def read(file: Path, label: str = "cv") -> str:
     kind = file.suffix.lower()
     if kind == ".pdf":
-        return pdf(file)
+        return pdf(file, label)
     if kind in (".docx", ".docm", ".dotx", ".odt"):
         try:
             with zipfile.ZipFile(file) as archive:
@@ -240,18 +250,65 @@ def read(file: Path) -> str:
         raise paths.PipelineError(f"{file.name} is {SAVE_AS[kind]}. Open it, choose Save as or Export, take PDF or Word (.docx), and give me the new file")
     if kind in PICTURES:
         raise paths.PipelineError(f"{file.name} is a picture. Claude: look at it with the Read tool and check every name and number with the person")
+    if kind in OTHER_PICTURES:
+        raise paths.PipelineError(f"{file.name} is a picture that Claude cannot open. Open it, choose Save as or Export, take JPG or PDF, and give me the new file")
     raise paths.PipelineError(f"{file.name}: this kind of file cannot be read; a PDF or a Word file (.docx) works")
+
+
+def documents(folder: Path) -> list:
+    """The files in a folder and below it, without hidden ones, Wayseeker's own note and what other programs leave behind."""
+    found = []
+    for p in folder.rglob("*"):
+        if any(part.startswith((".", "~$")) for part in p.relative_to(folder).parts) or p.name.lower() in LEFTOVERS or not p.is_file():
+            continue
+        found.append(p)
+        if len(found) > MOST:
+            raise paths.PipelineError(f"there are more than {MOST} files in {paths.rel(folder)}. Put only those that say something about your work into "
+                                      f"{paths.DOCUMENTS.name}/, or name them one by one")
+    return sorted(found, key=lambda p: p.relative_to(folder).as_posix().casefold())
+
+
+def read_all(folder: Path) -> int:
+    """Read every document of a folder and print one line for each: where its text lies now, or what to do with it."""
+    import safe_json
+    import text_tools
+    files, taken = documents(folder), set()
+    if not files:
+        print(f"{paths.rel(folder)}: there are no documents yet")
+        return 0
+    print(f"{paths.rel(folder)}: {len(files)} {'document' if len(files) == 1 else 'documents'}")
+    for file in files:
+        name = text_tools.slug(file.relative_to(folder).as_posix().replace(".", "-"))
+        label = next(x for x in (name, *(f"{name}-{n}" for n in range(2, MOST + 2))) if x not in taken)
+        taken.add(label)
+        try:
+            text = read(file, f"documents/{label}")
+            if not text.strip():
+                raise paths.PipelineError(f"{file.name} holds no text")
+        except (paths.PipelineError, OSError) as e:
+            said = str(e) if isinstance(e, paths.PipelineError) else "it cannot be opened. Is it open in another program? Close it there"
+            print(f"- {paths.rel(file)}: {said.removeprefix(f'{file.name} is ').removeprefix(f'{file.name}: ').removeprefix(f'{file.name} ')}")
+            continue
+        target = paths.TMP / "documents" / f"{label}.txt"
+        safe_json.atomic_write_text(target, text + "\n")
+        print(f"- {paths.rel(file)}: {len(text.split())} words, now in {paths.rel(target)}")
+    return 0
 
 
 def main(argv) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("file")
+    ap.add_argument("file", help="a file, or a folder with documents")
     ap.add_argument("--out", help="write the text into this file instead of showing it")
     a = ap.parse_args(argv)
     file = paths.locate(a.file)
+    if file.is_dir():
+        if a.out:
+            raise paths.PipelineError("--out is for one file; the texts of a folder go to state/tmp/documents/")
+        return read_all(file)
     if not file.is_file():
-        near = sorted(p.name for p in paths.TMP.glob("*") if p.suffix.lower() in (".pdf", ".docx", ".odt", ".doc", ".rtf", ".txt")) if paths.TMP.is_dir() else []
-        raise paths.PipelineError(f"{a.file} does not exist" + (f". In state/tmp/ there is: {', '.join(near)}" if near else ". Put the file into state/tmp/, or give its full path"))
+        near = sorted(paths.rel(p) for folder in (paths.DOCUMENTS, paths.TMP) if folder.is_dir() for p in folder.iterdir()
+                      if p.suffix.lower() in (".pdf", ".docx", ".odt", ".doc", ".rtf", ".txt") and p.name.lower() not in LEFTOVERS)
+        raise paths.PipelineError(f"{a.file} does not exist" + (f". There is: {', '.join(near)}" if near else f". Put the file into {paths.DOCUMENTS.name}/, or give its full path"))
     text = read(file)
     if not text.strip():
         raise paths.PipelineError(f"{file.name} holds no text")

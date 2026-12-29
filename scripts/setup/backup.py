@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy everything that belongs to the person: facts, settings, applications, contacts, lists, answers.
+"""Copy everything that belongs to the person: documents, facts, settings, applications, contacts, lists, answers.
 
     python scripts/setup/backup.py "D:/Backup/wayseeker-backup.zip"    (one file; a file that is there already is never replaced)
     python scripts/setup/backup.py <folder>                            (new and changed files go there, nothing is deleted there;
@@ -24,10 +24,10 @@ import paths  # noqa: E402
 import safe_json  # noqa: E402
 
 # Everything that .gitignore names as personal, and the list of job boards, which the setup adapts.
-WHAT = ("master-cv", "cvs", "interviews", "state", "profile-updates.md", "knowledge/never-claim.txt", "knowledge/company-*.md",
+WHAT = ("master-cv", "reference-docs", "cvs", "interviews", "state", "profile-updates.md", "knowledge/never-claim.txt", "knowledge/company-*.md",
         "search-and-apply/*.json", "search-and-apply/*.md", "search-and-apply/*/")
 # Leftovers, and what is true only for this computer or this moment.
-NOT = ("state/tmp/*", "state/run.json", "state/.*", "*.lock", "*.part", "*.bak", "*.aux", "*.log", "*.out", "*/.DS_Store", "*/Thumbs.db", "*/desktop.ini")
+NOT = (f"reference-docs/{paths.DOCUMENTS_NOTE}", "state/tmp/*", "state/run.json", "state/.*", "*.lock", "*.part", "*.bak", "*.aux", "*.log", "*.out", "*/.DS_Store", "*/Thumbs.db", "*/desktop.ini")
 THIS_COMPUTER = ("python", "latex")
 AGAIN_ELSEWHERE = ("1", "2", "3", "4", "5")   # the steps of the setup that another computer needs as well
 

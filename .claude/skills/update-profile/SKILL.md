@@ -15,7 +15,7 @@ No pack is being built while you change the master CV. If one is, finish or paus
 
 1. Open `profile-updates.md`. It holds what adverts asked for and the master CV does not show, sorted by how many adverts asked, and questions about things the person may have done. Take the first five, not all of them.
 2. Ask in small groups, with choices where possible. For each yes ask one more question, so that the line can stand in an interview: where, when, what exactly, how large, with whom.
-3. A new job, course, licence or project the person tells you about goes the same way: ask for dates, names, tasks, results, what they did themselves and what others did (Rule 149).
+3. A new job, course, licence or project the person tells you about goes the same way: ask for dates, names, tasks, results, what they did themselves and what others did (Rule 149). A new document in `reference-docs/`, for example a certificate: `python scripts/setup/read_cv.py reference-docs` reads the folder; what the master CV does not know yet you ask about.
 4. Write each confirmed answer into `profile-updates.md`: `[x]` and the sentence behind `evidence:`; `[-]` for "no, never".
 5. `python scripts/validation/profile_gaps.py promote` shows the lines that will enter the master CV. Show them to the person, word for word. Read each one with them as an interviewer would: is it true, is it complete, is it yours?
 6. After their yes: `python scripts/validation/profile_gaps.py promote --apply`.

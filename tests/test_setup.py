@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_scripts_common import PACK, REPO, Folder, pymupdf  # noqa: E402
+from test_scripts_common import PACK, REPO, Folder, pymupdf, tt  # noqa: E402
 
 for part in ("scripts", "scripts/setup"):
     sys.path.insert(0, str(REPO / part))
@@ -19,6 +19,7 @@ import progress  # noqa: E402
 
 GIT = doctor.find_git()
 MASTER = "master-cv/master-cv-v1.md"
+NOTE = "reference-docs/PUT-YOUR-DOCUMENTS-HERE.txt"
 
 
 def page(name: str) -> str:
@@ -143,6 +144,15 @@ class OldCv(Folder):
         self.ok(self.script, "state/tmp/cv.pdf", says="140 people, since March 2023")
         self.refused(self.script, "state/tmp/scan.pdf", code=2, says="state/tmp/cv-page-1.png")
         self.assertTrue(self.path("state/tmp/cv-page-1.png").exists())
+        self.write("state/tmp/broken.pdf", "x")
+        self.refused(self.script, "state/tmp/broken.pdf", code=2, says="save it as a new PDF")
+        self.path("reference-docs").mkdir()
+        for name in ("Zeugnis.pdf", "Zeugnis 2.pdf"):   # two scans do not overwrite each other
+            shutil.copy(self.path("state/tmp/scan.pdf"), self.path("reference-docs") / name)
+        said = self.ok(self.script, "reference-docs", says="reference-docs: 2 documents")
+        for picture in ("state/tmp/documents/zeugnis-pdf-page-1.png", "state/tmp/documents/zeugnis-2-pdf-page-1.png"):
+            self.assertIn(picture, said)
+            self.assertTrue(self.path(picture).exists(), picture)
 
     def test_what_it_cannot_read(self):
         self.write("state/tmp/old.doc", "x")
@@ -150,8 +160,38 @@ class OldCv(Folder):
         self.refused(self.script, "state/tmp/old.doc", code=2, says="Save as")
         self.refused(self.script, "state/tmp/broken.docx", code=2, says="save it as PDF")
         self.refused(self.script, "state/tmp/none.pdf", code=2, says="broken.docx")   # what is there instead
+        self.write("state/tmp/IMG_1.HEIC", "x")
+        self.refused(self.script, "state/tmp/IMG_1.HEIC", code=2, says="take JPG or PDF")
         trap = self.pack("trap.docx", **{"word/document.xml": f'<!DOCTYPE x [<!ENTITY a "aaaa">]><w:document {self.W}><w:body>{self.p("&a;")}</w:body></w:document>'})
         self.refused(self.script, trap, code=2, says="was not read")
+
+    def test_a_folder(self):
+        """reference-docs: everything the person put there is read in one go, and one line says what became of each file."""
+        self.write(NOTE, page(NOTE))
+        self.ok(self.script, "reference-docs", says="there are no documents yet")
+        shutil.move(self.path(self.word(self.p("Payroll for 140 people"))), self.path("reference-docs/Mein Lebenslauf ä.docx"))
+        self.write("reference-docs/2019/notes.txt", "VAT returns\n")
+        for name in ("Zeugnis.jpg", "IMG_1.HEIC", "old.doc", "broken.docx", "list.xlsx", "~$cv.docx", ".DS_Store", "Thumbs.db"):
+            self.write(f"reference-docs/{name}", "x")
+        self.write("reference-docs/empty.txt", "\n")
+        said = self.ok(self.script, "reference-docs", says="reference-docs: 8 documents")
+        for expected in ("lauf ä.docx: 4 words, now in state/tmp/documents/mein-lebenslauf-a-docx.txt", "- reference-docs/2019/notes.txt: 2 words, now in ",
+                         "- reference-docs/Zeugnis.jpg: a picture. Claude: look at it", "- reference-docs/IMG_1.HEIC: a picture that Claude cannot open",
+                         "- reference-docs/old.doc: an old Word file", "- reference-docs/broken.docx: cannot be read", "- reference-docs/empty.txt: holds no text",
+                         "- reference-docs/list.xlsx: this kind of file cannot be read"):
+            self.assertIn(expected, tt.nfc(said))
+        self.assertEqual(said.count("\n- "), 8, said)
+        self.assertIn("Payroll for 140 people", self.read("state/tmp/documents/mein-lebenslauf-a-docx.txt"))
+        self.assertEqual(self.read(NOTE), page(NOTE))
+        self.refused(self.script, "reference-docs", "--out", "state/tmp/x.txt", code=2, says="for one file")
+        self.refused(self.script, "none.pdf", code=2, says="reference-docs/old.doc")   # what is there instead
+
+    def test_somebodys_whole_archive(self):
+        """All documents of a computer are nobody's business here: it stops before it reads one of them."""
+        for n in range(61):
+            self.write(f"All my papers/{n % 7}/{n}.txt", "x")
+        self.refused(self.script, "All my papers", code=2, says="more than 60 files")
+        self.assertFalse(self.path("state/tmp/documents").exists())
 
 
 class Backup(Folder):
@@ -166,6 +206,8 @@ class Backup(Folder):
         self.write("search-and-apply/aurora-textil/career.md", "# x\n")
         self.write("search-and-apply/sources.md", "# my boards\n")
         self.write("interviews/aurora-textil/payroll-specialist/notes.md", "# x\n")
+        self.write("reference-docs/2019/Zeugnis ä.jpg", "x")
+        self.write(NOTE, "x")
         self.place = self._base / f"backup of {self.root.name}"
 
     def test_one_file(self):
@@ -176,9 +218,9 @@ class Backup(Folder):
             names = set(z.namelist())
             setup = json.loads(z.read("state/setup.json"))
         for name in (MASTER, "knowledge/never-claim.txt", "knowledge/company-aurora-textil.md", "search-and-apply/profile.json", "search-and-apply/sources.md",
-                     "search-and-apply/aurora-textil/career.md", f"{PACK}/cv.tex", "interviews/aurora-textil/payroll-specialist/notes.md"):
-            self.assertIn(name, names)
-        self.assertEqual([n for n in names if n.startswith(("state/tmp", "state/run", "templates", "scripts"))], [])
+                     "search-and-apply/aurora-textil/career.md", f"{PACK}/cv.tex", "interviews/aurora-textil/payroll-specialist/notes.md", "reference-docs/2019/Zeugnis ä.jpg"):
+            self.assertIn(name, {tt.nfc(n) for n in names})
+        self.assertEqual([n for n in names if n == NOTE or n.startswith(("state/tmp", "state/run", "templates", "scripts"))], [])
         self.assertEqual((set(setup), set(setup["steps"])), ({"mail", "steps"}, {"6", "7", "8"}))   # another computer installs again
 
     def test_a_folder(self):
@@ -261,6 +303,12 @@ class Pages(unittest.TestCase):
         for word in ("Windows", "macOS", "Linux", "SETUP.md", "zip", "permission", "password", "https://github.com/"):
             self.assertIn(word, self.prompt("README.md"))
 
+    def test_the_folder_for_documents(self):
+        for name in ("README.md", "START-HERE.md", "SETUP.md", "CLAUDE.md"):
+            self.assertIn("`reference-docs", page(name), name)
+        for word in ("CV", "PDF", ".docx", "certificates", "Passport"):
+            self.assertIn(word, page(NOTE))
+
     def test_the_steps(self):
         text = page("SETUP.md")
         self.assertEqual([int(n) for n in re.findall(r"(?m)^## Step (\d+)\.", text)], [n for n, *_ in progress.STEPS])
@@ -298,9 +346,10 @@ class Ignored(Folder):
         personal = [MASTER, "master-cv/old/cv.md", "knowledge/never-claim.txt", "knowledge/company-x.md", "search-and-apply/profile.json", "search-and-apply/config.md",
                     "search-and-apply/lanes.md", "search-and-apply/questions.md", "search-and-apply/aurora/career.md", "profile-updates.md", "cvs/a/b/cv.tex",
                     "interviews/a/b/notes.md", "state/applications.json", "state/tmp/x.txt", "My CV.pdf", "knowledge/My CV.docx", "photo.jpg", ".venv/bin/python",
+                    "reference-docs/photo.png", "reference-docs/notes.txt", "reference-docs/list.xlsx", "reference-docs/2019/scan.jpg",
                     ".tools/uv/uv", ".claude/settings.local.json", ".env", ".mcp.json"]
         shipped = ["README.md", "search-and-apply/sources.md", "knowledge/fit-rubric.md", "templates/profile.template.json", "example/pack/cv.tex", ".claude/settings.json",
-                   ".claude/hooks/hooklib.py", "scripts/doctor.py", "tests/test_setup.py", ".github/workflows/check.yml"]
+                   ".claude/hooks/hooklib.py", "scripts/doctor.py", "tests/test_setup.py", ".github/workflows/check.yml", NOTE]
         self.assertEqual(ignored(personal), set(personal))
         self.assertEqual(ignored(shipped), set())
 

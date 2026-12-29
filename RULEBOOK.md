@@ -433,7 +433,7 @@ Search, research and checks use the built-in tools, one page and one company at 
 *Enforced by:* `.claude/rules/scripts-rules.md`, `.claude/skills/search-and-apply/SKILL.md`, `.claude/hooks/pre_write_guard.py`.
 
 ### Rule 144. Every file has a place
-Temporary files only in `state/tmp/`. No `tmp_*`, `scratch_*`, `audit-*.md`, `report-*.md` or `session-*.md` anywhere else, no scripts in `cvs/`. Old material goes to `state/archive/`.
+Temporary files only in `state/tmp/`. No `tmp_*`, `scratch_*`, `audit-*.md`, `report-*.md` or `session-*.md` anywhere else, no scripts in `cvs/`. Old material goes to `state/archive/`. The person's own documents (old CVs, certificates) stand in `reference-docs/`; they are read, never changed.
 *Why:* after a month nobody knows which of five similar files counts.
 *Enforced by:* `.claude/hooks/pre_write_guard.py`.
 
