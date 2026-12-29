@@ -131,7 +131,7 @@ def reading(text: str) -> str:
     """What the scripts understood, so that a wrong heading or date is seen now and not in the first application."""
     cv = master(text)
     jobs = "; ".join(f"{j['title']} at {j['employer']}" for j in cv.jobs) or "none"
-    return f"The scripts read these jobs: {jobs}. Together about {cv.work_years:.1f} years of work. If that is wrong, correct the headings and the dates of section 4."
+    return f"The scripts read these jobs: {jobs}. Together about {cv.years_text}. If that is wrong, correct the headings and the dates of section 4."
 
 
 def make_files() -> int:

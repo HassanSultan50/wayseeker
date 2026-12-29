@@ -74,6 +74,12 @@ class FormAnswers(Folder):
             ("Date of birth", "3 May 1994", "Only the person decides"), ("City", "Lahti", "config.md says: Tampere"),
             ("Earliest start", "at once", "config.md says: 1 March 2030")])
 
+    def test_part_time_years(self):
+        self.change("master-cv/master-cv-v1.md", "- Dates: Sep 2019 -- Feb 2023\n", "- Dates: Sep 2019 -- Feb 2023\n- Contract: permanent, part-time\n")
+        text = "I run the monthly payroll of two companies in Tampere, and I like to find out why two payslips differ. I bring 7 years of experience in payroll and accounting, and I would like to use them in your team."
+        self.expect("warnings", [("Years of experience with Excel", "7", "of these"), ("Tell us about yourself", text, "counts part-time work")])
+        self.assertEqual(self.answer([("Tell us about yourself", text)])["fails"], [])   # the dates carry the 7, so it need not stand in the master CV
+
     def test_no_guess_about_a_permit(self):
         self.change("search-and-apply/config.md", "| Right to work in the USA | No |", "| Right to work in the USA | <...> |")
         got = self.answer([("Are you authorized to work in the USA?", "No")])

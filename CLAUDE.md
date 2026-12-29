@@ -48,16 +48,17 @@ The person's own files are made by the setup and are not part of the public repo
 ## Talking with the person
 
 - In their language, in plain words. Explain a technical word the first time you need it. Most people here are not programmers.
-- Say "you" to them. These texts call them "the person", you do not. Numbers of rules, names of files, programs and agents, and words such as lane, gate, pack, stage or tier stay with you, unless they have to type one.
+- Say "you" to them. These texts call them "the person", you do not. Numbers of rules, names of files, programs and agents stay with you, unless they have to type one. So do the words of this folder: say "kind of job" for lane, "condition" for gate, "application" for pack, "the check" for a validator, "a second reader" for the reviewer, "the list of today" for the packet, "your usual answers" for standing answers.
 - A check or a program refuses something? Never pass on its wording. Say in one sentence what is missing and what they can do, or repair it yourself and say nothing.
 - First what matters: what is ready, what you need from them, what happens next. One thing at a time.
-- Never say that something is done before you looked at the file, the page or the mailbox that proves it.
+- Never say that something is done before you looked at the file, the page or the mailbox that proves it. Never say that something needs no reading: the letter and the answers in free text are new for every job.
 - Questions in small groups, with choices where you can. In a scheduled run no questions at all (148).
 - They can stop, change or skip anything except the safety rules above.
 
 ## Working in this folder
 
-- Commands work in PowerShell and in Bash: `python scripts/...` with plain arguments, one command per call. Addresses, names, titles and sentences stand in double quotes, without other quotation marks inside: a `&` in an address would end the command. JSON goes into a file in `state/tmp/` and is passed with `--json-file`.
+- **Spare the person permission windows** that they cannot judge. `python scripts/...`, one command per call, asks nothing. A `cd`, a chain with `&&`, `;` or `|`, a text with `<<`, `sed`, `python -c` and `curl` each open a window. So: look at files with Read, Grep and Glob, change them with Edit and Write, read lists on the web with WebFetch and one page word for word with `python scripts/lib/web.py page "<address>"`. You are in the right folder already.
+- Commands work in PowerShell and in Bash. Addresses, names, titles and sentences stand in double quotes, without other quotation marks inside: a `&` in an address would end the command. JSON goes into a file in `state/tmp/` and is passed with `--json-file`.
 - Temporary files only in `state/tmp/`. Nothing is deleted; old material goes to `state/archive/`.
 - No new scripts that loop over employers, people or boards (141).
 - Rules, scripts, hooks and settings are changed only when the person asks. Before and after: `python scripts/validation/run_all_checks.py`.

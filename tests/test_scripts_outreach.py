@@ -104,6 +104,8 @@ class Texts(Messages):
             with self.subTest(says=says):
                 self.assertIn(old, OPENER)
                 self.fails(says, self.check(OPENER.replace(old, new).replace("\n", " ")))
+        self.change("master-cv/master-cv-v1.md", "- Dates: Sep 2019 -- Feb 2023\n", "- Dates: Sep 2019 -- Feb 2023\n- Contract: permanent, part-time\n")
+        self.warns("counts part-time work", self.check(OPENER.replace("a payroll specialist in Tampere", "a payroll specialist with 7 years of experience")))
         skills = OPENER.replace("The role of Payroll Specialist sounds like the same work.", "I have expertise in Mepco, monthly payroll and VAT returns.")
         self.clean(self.check(skills))
         self.fails("Kubernetes", self.check(skills.replace("monthly payroll", "Kubernetes")))

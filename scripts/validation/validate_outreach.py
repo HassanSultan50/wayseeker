@@ -205,7 +205,7 @@ def check_words(m: Message, out: Findings) -> None:
 
 def check_facts(m: Message, out: Findings) -> None:
     """Rules 1, 80, 91, 96, 98, 107: every claim stands in the master CV."""
-    claims, shown = m.claims(), set()
+    claims, shown, own = m.claims(), set(), set()
     for term in facts.claimed_terms(m.text, m.never, m.titles):
         said = [s for s in claims if term in facts.claimed_terms(s, [term])]
         if said and m.english:
@@ -234,13 +234,15 @@ def check_facts(m: Message, out: Findings) -> None:
                     continue
                 out.add(bool(JOB_WORDS.search(s)), f"'{hit.group(0)}': no employer of the master CV (Rule 96)")
             for n, words in facts.years_claims(s):
-                if m.master.work_years and n > m.master.work_years + 0.6:
-                    out.fail(f"'{words}', but the work in the master CV adds up to {m.master.work_years:.1f} years (Rule 107)")
+                wrong, why = m.master.years_problem(n) if m.master.work_years else (True, "")
+                if why:
+                    out.add(wrong, f"'{words}': {why}")
+                own |= set() if wrong else {f"{n:g}"}   # the dates carry these years
     rows = [r for r in tracker.find_rows(tracker.load_rows(), m.company) if r.get("status_norm") in ("submitted", "confirmed", "interview", "rejected")]
     said = APPLIED.search(messages.norm(m.body))
     if said and not rows and not m.formal:
         out.fail(f"'{said.group(0)}', but no application to {m.company} stands in the tracker as submitted or confirmed (Rule 80)")
-    own = facts.numbers("\n".join((m.adverts, m.notes, "\n".join(settings.standing_answers().values())))) | m.master.numbers
+    own |= facts.numbers("\n".join((m.adverts, m.notes, "\n".join(settings.standing_answers().values())))) | m.master.numbers
     strange = sorted(facts.numbers(without_times(m.text)) - own)
     if strange:
         out.add(m.english, f"numbers that stand neither in the master CV nor in the advert or your notes: {', '.join(strange)} (Rule 1)")

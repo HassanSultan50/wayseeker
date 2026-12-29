@@ -2,6 +2,7 @@
 import re
 import sys
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -48,6 +49,19 @@ class Gaps(Folder):
         self.assertNotIn("**Netvisor**", self.read(FILE))
         self.assertIn("- [x] **Training colleagues**", self.read(FILE))
         self.ok(GAPS, "record", PACK, says="the master CV shows already: Netvisor")
+
+    def test_the_time_of_a_review_comes_from_the_clock(self):
+        def reviewer():
+            return self.data(RECORD)["reviewer"]
+        self.edit(RECORD, lambda d: d["reviewer"].pop("reviewed_at"))
+        self.ok(GAPS, "record", PACK)
+        first = reviewer()["reviewed_at"]
+        self.assertLess(abs((datetime.now(timezone.utc) - datetime.fromisoformat(first)).total_seconds()), 600)
+        self.ok(GAPS, "record", PACK)
+        self.assertEqual(reviewer()["reviewed_at"], first)          # the same round keeps its time
+        self.edit(RECORD, lambda d: d["reviewer"].update(round=2, reviewed_at="1999-01-01T00:00:00+00:00"))
+        self.ok(GAPS, "record", PACK)
+        self.assertNotIn("1999", reviewer()["reviewed_at"])         # a time that a reviewer made up does not count
 
     def test_lines_nobody_saw_are_refused(self):
         self.ok(GAPS, "record", PACK)

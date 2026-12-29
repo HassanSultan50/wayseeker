@@ -316,8 +316,9 @@ def check_years(question: str, answer: str, master, out: Findings) -> bool:
             out.fail(f"'{question[:70]}' is answered '{answer[:30]}', but config.md says '{row}': {own:g} (Rule 159)")
         elif claimed[1] < own:
             out.warn(f"'{question[:70]}' is answered '{answer[:30]}', config.md gives more ('{row}': {own:g})")
-    elif claimed[0] > master.work_years + 0.6:
-        out.fail(f"'{question[:70]}' is answered '{answer[:30]}', but all work in the master CV adds up to {master.work_years:.1f} years (Rule 107)")
+    elif master.years_problem(claimed[0])[1]:
+        wrong, why = master.years_problem(claimed[0])
+        out.add(wrong, f"'{question[:70]}' is answered '{answer[:30]}': {why}")
     elif claimed[0] > 0:
         out.warn(f"'{question[:70]}' is answered '{answer[:30]}': config.md has no row 'Years: <this>'. Count it from the dates of the master CV, and add the row when the person agrees")
     return True
@@ -431,18 +432,20 @@ class Known:
 
 def check_text(question: str, answer: str, known: Known, english: bool, out: Findings) -> None:
     """Rules 1, 91, 152.6, 152.7, 155.1 for an answer that is a text."""
-    q, flat = question[:60], re.sub(r"\s+", " ", answer)
+    q, flat, counted = question[:60], re.sub(r"\s+", " ", answer), set()
     if english:
         for pattern, why in ((CONFESSIONS, "says what is missing (Rule 152.7): tell what is there"), (BANNED, "is a banned phrase (Rule 152.6)")):
             m = pattern.search(flat)
             if m:
                 out.fail(f"'{q}': '{flat[max(0, m.start() - 15):m.end() + 25]}' {why}")
         for n, words in facts.years_claims(flat):
-            if n > known.master.work_years + 0.6:
-                out.fail(f"'{q}': '{words}', but the work in the master CV adds up to {known.master.work_years:.1f} years (Rule 107)")
+            wrong, why = known.master.years_problem(n)
+            if why:
+                out.add(wrong, f"'{q}': '{words}': {why}")
+            counted |= set() if wrong else {f"{n:g}"}
     if "—" in flat:
         out.fail(f"'{q}': a long dash in a sentence (Rule 2): use a comma, a colon or 'and'")
-    unknown = sorted(facts.numbers(flat) - known.numbers - facts.numbers(question))
+    unknown = sorted(facts.numbers(flat) - known.numbers - facts.numbers(question) - counted)
     if unknown:
         out.fail(f"'{q}': the number(s) {', '.join(unknown)} stand neither in the master CV nor in the advert (Rule 1)")
     claimed, _ = unproven(flat, known.terms, known.posting)

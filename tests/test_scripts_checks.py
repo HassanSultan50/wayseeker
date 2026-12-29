@@ -132,10 +132,12 @@ class JobBoards(Folder):
         self.write("search-and-apply/sources.md", (REPO / "search-and-apply/sources.md").read_text(encoding="utf-8"))
         self.assertIn("linkedin_posts", self.ok(BOARDS, "--ids").split())
         self.ok(BOARDS, says="PASS")
+        self.change("search-and-apply/sources.md", "| duunitori | Duunitori | fi | any | plain |", "| duunitori | Duunitori | fi | any | curl |")   # a row of version 1.0
+        self.ok(BOARDS, says="PASS")
 
     def test_mistakes(self):
         self.boards(self.GOOD, self.GOOD, "| Bad-Id | A | mars | it | phone | | sometimes | live | 2099-01-01 | |\n", "| short | row |\n",
-                    "| old | B | fi | payroll | curl | | weekly | live | never | |\n", "| gone | C | fi | any | curl | x | off | dead | never | |\n")
+                    "| old | B | fi | payroll | plain | | weekly | live | never | |\n", "| gone | C | fi | any | script | x | off | dead | never | |\n")
         said = self.refused(BOARDS)
         for says in ("this id stands there twice", "the id has only small letters", "Region 'mars'", "Lanes 'it'", "Access 'phone'", "Cadence 'sometimes'", "Checked '2099-01-01'",
                      "2 cells instead of 10", "needs an address or a search pattern", "a dead board needs the day"):

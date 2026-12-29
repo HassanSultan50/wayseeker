@@ -86,7 +86,7 @@ Or just say what you want, in your language. If you like, it also looks for jobs
 
 These are not only instructions. Small programs (hooks) look at each upload and each message and stop it when your approval is missing; `.claude/HOOKS.md` explains them. A form that takes no file passes no such program: there only the rule holds Claude back, so look at the form yourself.
 
-If you would rather type an approval yourself, open a terminal in this folder: `python scripts/validation/application_gate.py cvs/<company>/<role> --approve`. On a Mac and on Linux write `.venv/bin/python` instead of `python`.
+If you would rather type an approval yourself, open a terminal in this folder. The list of the day shows the exact line for each application.
 
 ## Limits and risks
 

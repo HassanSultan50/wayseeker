@@ -3,6 +3,7 @@
 
     python scripts/lib/text_tools.py company "<company>"     (its folder name everywhere: small letters and hyphens, without Ltd, Oy or GmbH)
     python scripts/lib/text_tools.py slug "<role>"           (the folder name of a role)
+    python scripts/lib/text_tools.py pdf <file.pdf>          (the text of a PDF, as a machine reads it)
 
 The same name reaches the scripts in three spellings: Markdown and JSON hold the letter itself (a with two dots), a
 LaTeX file may hold a command for it (\\"a), and a PDF may hold the letter and its dots apart. nfc(), tex_to_text() and
@@ -18,7 +19,7 @@ import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from paths import PipelineError, run  # noqa: E402
+from paths import PipelineError, locate, run  # noqa: E402
 
 # Letters that do not fall apart into a base letter and an accent.
 PLAIN = {"ß": "ss", "ẞ": "SS", "æ": "ae", "Æ": "AE", "œ": "oe", "Œ": "OE", "ø": "o", "Ø": "O", "đ": "d", "Đ": "D", "ð": "d", "Ð": "D",
@@ -259,6 +260,12 @@ def clean_pdf_text(raw: str) -> str:
 def main(argv) -> int:
     if len(argv) == 2 and argv[0] in ("slug", "company"):
         print((slug if argv[0] == "slug" else company_slug)(argv[1]))
+        return 0
+    if len(argv) == 2 and argv[0] == "pdf":
+        file = locate(argv[1])
+        if not file.is_file():
+            raise PipelineError(f"{argv[1]} does not exist")
+        print(f"{pdf_pages(file)} page(s)\n\n{pdf_text(file)}")
         return 0
     print(__doc__)
     return 0 if argv and argv[0] in ("-h", "--help") else 2

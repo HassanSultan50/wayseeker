@@ -157,6 +157,18 @@ class Paths(Folder):
                 self.assertEqual(paths.locate(typed), wanted, typed)
             self.assertEqual(paths.rel(paths.locate("cvs\\new firm\\a role")), "cvs/new firm/a role")
 
+    def test_a_line_to_type(self):
+        """A person's own terminal knows the word python as nothing, or as an old one, so the line names the program."""
+        script, root = "scripts/doctor.py", self.root.resolve()
+        inside, outside = root / ".venv" / "bin" / "python", root.parent / "Python312" / "python"
+        with mock.patch.object(paths, "ROOT", root):
+            for program, line in ((inside, os.path.join(".venv", "bin", "python") + f" {script} --only latex"), ("python3", f"python3 {script} --only latex")):
+                with mock.patch.object(sys, "executable", str(program)):
+                    self.assertEqual(paths.typed(script, "--only", "latex"), line)
+            for system, start in (("nt", '& "'), ("posix", "'")):
+                with mock.patch.object(sys, "executable", str(outside / "a b")), mock.patch.object(paths.os, "name", system):
+                    self.assertTrue(paths.typed(script).startswith(start))
+
     def test_the_command_line(self):
         self.assertEqual(self.ok(WORDS, "company", "Aurora Têxtil Oy").strip(), "aurora-textil")
         self.assertEqual(self.ok(WORDS, "slug", "Payroll Specialist (m/f/d)").strip(), "payroll-specialist-m-f-d")

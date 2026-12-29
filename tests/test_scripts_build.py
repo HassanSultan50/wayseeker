@@ -170,6 +170,12 @@ class MissingPackages(Folder):
 class Building(Folder):
     """With the real LaTeX, in a folder with spaces and accents."""
 
+    def setUp(self):
+        super().setUp()
+        noted = build_pdf.noted_place()   # a computer may have a second LaTeX that cannot build the templates
+        if noted:
+            self.write("state/setup.json", {"latex": str(noted)})
+
     def test_a_pack(self):
         said = self.ok(BUILD, f"{PACK}/cv.tex", f"{PACK}/cover_letter.tex", "--install-missing")
         self.assertEqual((said.count("PAGE_COUNT=1"), said.count("OVERFULL=0"), said.count("NAMED_COPY=")), (2, 2, 2))

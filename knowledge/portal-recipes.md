@@ -79,7 +79,7 @@ One page. The CV is read and fills name, email, phone and current employer: chec
 A short form in the employer's page. Phone without spaces. The letter is often a text field: paste the approved text, and put the PDF under the additional files when there is a place for it. The consent box needs a real click. A second application with the same address soon after the first can ask for a confirmation by email. The page after sending ends in `/thanks`. Many employers have an open application or a talent pool under `/connect`.
 
 ### Workable
-Sections on one page: personal data, profile, details, questions. Parsed work history can be wrong: check it or leave it out when it is optional. The form can also be read with a plain fetch, which shows the questions before you start.
+Sections on one page: personal data, profile, details, questions. Parsed work history can be wrong: check it or leave it out when it is optional. WebFetch on the address of the form shows the questions before you start.
 
 ### Workday
 Usually an account per employer: the person creates it and signs in. "Apply Manually" sometimes works without one. "Autofill with Resume" fills several pages and makes mistakes: check every line, above all dates and employers. Many short pages with Save and Continue; the last one is a summary, read it. In an outage the system shows a page of its own: come back later, this is not one of the three attempts.

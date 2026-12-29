@@ -23,7 +23,7 @@ import paths  # noqa: E402
 import registry  # noqa: E402
 import settings  # noqa: E402
 
-ACCESS = ("curl", "browser", "mcp")
+ACCESS = ("plain", "script", "browser", "mcp")
 CADENCE = {"run": 7, "daily": 14, "weekly": 45, "monthly": 100, "off": None}   # days after which "Checked" is old
 STATUS = ("live", "browser", "mcp", "recheck", "listing-only", "dead")
 ACTIVE = ("live", "browser", "mcp")
@@ -51,7 +51,7 @@ def check(found: list) -> tuple:
         if strange or not r["Lanes"]:
             bad(f"Lanes {r['Lanes']!r} is neither any nor lanes of profile.json ({', '.join(lanes)})")
         for column, allowed in (("Access", ACCESS), ("Cadence", tuple(CADENCE)), ("Status", STATUS)):
-            if r[column] not in allowed:
+            if r[column] not in allowed and (column, r[column]) != ("Access", "curl"):   # the word for plain in version 1.0; people keep their rows
                 bad(f"{column} {r[column]!r} is not one of {', '.join(allowed)}")
         checked = r["Checked"]
         if checked != "never" and (not settings.valid_day(checked) or checked > settings.today()):

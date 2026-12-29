@@ -34,7 +34,7 @@ import safe_json  # noqa: E402
 import settings  # noqa: E402
 import text_tools as tt  # noqa: E402
 
-LETTER_WORDS = (330, 420)
+LETTER_WORDS = (250, 420)
 RUN = 6             # this many shared words in a row are a copied passage (Rule 155)
 RUN_TOO_LONG = 10   # one of this length fails
 RUNS_TOO_MANY = 3   # so do this many shorter ones
@@ -439,15 +439,33 @@ def _around(text: str, m) -> str:
     return text[max(0, m.start() - 20):m.end() + 30].strip()
 
 
+def own_years(p: Pack, name: str, text: str) -> list:
+    """Every "<n> years of ..." that the person says about themselves: [(n, the words, (wrong for sure, why))] (Rule 107)."""
+    out = []
+    for sentence in facts.sentences(re.sub(r"\s+", " ", text)) if p.english and p.master.work_years and name in (packs.CV, packs.LETTER) else ():
+        if name == packs.LETTER and (not re.search(r"\b(?:I|my|me)\b", sentence) or re.search(r"\byours?\b|\byou\b", sentence, re.I)):
+            continue   # a sentence about the employer
+        out += [(n, words, p.master.years_problem(n)) for n, words in facts.years_claims(sentence)]
+    return out
+
+
 def check_numbers(p: Pack, out: Findings) -> None:
-    """Rules 1, 153: every number stands in the master CV or in the advert, for the letter also on the employer's page or in the standing answers."""
+    """Rules 1, 153: every number stands in the master CV or in the advert, for the letter also on the employer's page or in the standing answers.
+    Years of work are counted from the dates (Rule 107) or stand in a row "Years: ..." of config.md."""
     advert = facts.numbers(p.posting)
-    answers = "\n".join(settings.standing_answers().values())
+    standing = settings.standing_answers()
+    answers = "\n".join(standing.values())
     cv = "\n".join(tt.tex_to_text(t) for _, t in p.sections())
-    texts = {packs.CV: (cv, set()), packs.LETTER: (p.letter_body(), facts.numbers(p.notes) | facts.numbers(answers) | facts.numbers(p.role))}
+    texts = {packs.CV: (cv, facts.numbers("\n".join(v for k, v in standing.items() if re.match(r"years?\b", k, re.I)))),
+             packs.LETTER: (p.letter_body(), facts.numbers(p.notes) | facts.numbers(answers) | facts.numbers(p.role))}
     texts.update({name: (text, facts.numbers(answers)) for name, text in p.text.items() if name not in texts})
     for name, (text, more) in texts.items():
-        unknown = sorted(facts.numbers(text) - p.master.numbers - advert - more, key=lambda n: float(n) if re.fullmatch(r"\d+(\.\d+)?", n) else 0)
+        claims = own_years(p, name, text)
+        for _, words, (wrong, why) in claims:
+            if why:
+                out.add(wrong, f"{name}: '{words}': {why}")
+        counted = {f"{n:g}" for n, _, (wrong, _) in claims if not wrong}
+        unknown = sorted(facts.numbers(text) - p.master.numbers - advert - more - counted, key=lambda n: float(n) if re.fullmatch(r"\d+(\.\d+)?", n) else 0)
         if unknown:
             out.fail(f"{name}: numbers that stand neither in the master CV nor in the advert: {', '.join(unknown)} (Rule 1)")
     years = sorted(facts.years_in(cv) - p.master.years)
@@ -460,14 +478,6 @@ def check_numbers(p: Pack, out: Findings) -> None:
     raw = [n for n in facts.numbers(cv) if re.fullmatch(r"\d{3,}", n) and not re.search(rf"\b(?:ISO|EN|DIN|SFS|IFRS|IAS|§)\s*{n}", cv)]
     if raw:
         out.warn(f"cv.pdf: raw figures ({', '.join(sorted(raw, key=int))}): a size is said in plain words, a change as a percentage (Rule 153)")
-    if p.english and p.master.work_years:
-        for name, text in ((packs.CV, cv), (packs.LETTER, p.letter_body())):
-            for sentence in facts.sentences(re.sub(r"\s+", " ", text)):
-                if name == packs.LETTER and (not re.search(r"\b(?:I|my|me)\b", sentence) or re.search(r"\byours?\b|\byou\b", sentence, re.I)):
-                    continue   # a sentence about the employer
-                for n, words in facts.years_claims(sentence):
-                    if n > p.master.work_years + 0.6:
-                        out.fail(f"{name}: '{words}', but the work in the master CV adds up to {p.master.work_years:.1f} years (Rule 107)")
 
 
 # --- the letter and the advert ----------------------------------------------------------------------------

@@ -84,7 +84,7 @@ Full text: `knowledge/application-quality-rules.md`.
 - **152.1** Every submitted application carries `followup_due` (applied date plus 10 working days, or the advert's decision date plus 3 days) and `next_action` (who and how).
 - **152.2** Every `meta-data.md` ends with exactly one "Weakest point" and "What would fix it", and the person is told both.
 - **152.3** Gates and liveness come before effort. A closed advert or a bad fit gets one line and a stop.
-- **152.4** `posting.md` holds the advert word for word with its address, the date and the source, saved the day it is found. An advert that the person brought as text has no address: the first line says "pasted by the person" and the date. `jd.md` is the analysis.
+- **152.4** `posting.md` holds the advert word for word with its address, the date and the source, saved the day it is found (`scripts/lib/web.py` does it). An advert that the person brought as text has no address: the first line says "pasted by the person" and the date. `jd.md` is the analysis.
 - **152.5** The letter opens with who the person is, in plain words, and the role. The second paragraph is the specific and true reason why this employer's work draws them. Never "I am writing to apply", never the advert's requirements quoted back.
 - **152.6** Plain human sentences, modest tone. Banned: "passionate about", "delve", "leverage", "excited to", "thrilled", "world-class", "cutting-edge", "ideal candidate". A claim carries a measure or it goes.
 - **152.7** Never confess in prose, and tell the plain truth to every direct question. No sentence whose job is to say what is missing. A form field or an interviewer who asks about a language, years, a licence, a permit or a residence gets the exact answer. Internal records name every gap.
@@ -99,7 +99,7 @@ Full text: `knowledge/application-quality-rules.md`.
 - The profile speaks about the work: no study mechanics, no grade averages, no job title dressed up in theory.
 - Education holds degree and training lines only and stands near the bottom, unless the person has almost no work yet.
 - A measured change is a percentage ("cut the closing time by about a third"). A count or a scale is plain words ("several hundred deliveries a day"). Raw internal figures stay out. Dates, years of experience, grades and language levels stay as they are.
-- A result is told completely: what was measured, by whom or with what, and what else changed at the same time. If two things changed, both are named.
+- A result is told completely: what was measured, where, and by whom or with what. A test system, one place or a short time is named in the same sentence. When something else changed at the same time, it is named too; when nothing did, nothing is said about it.
 - Tools the person works with are skills and stay. Product and model names that only sit inside a result are replaced by what they do.
 - Languages stand on one line with honest levels.
 - When a cut removes a first-tier term, the term moves to the skills section; the cut text does not come back.
@@ -139,7 +139,7 @@ In this order, and an empty section is left out: Profile; Technical Skills (tech
 *Enforced by:* `scripts/validation/validate_application.py`.
 
 ### Rule 107. The first sentence of the profile names the role
-It names the role and three to five core skills of the advert that the person really has. Years of experience are never more than the master CV adds up to.
+It names the role and three to five core skills of the advert that the person really has. Years of experience are never more than the master CV adds up to, and part-time years are said apart from full-time years.
 *Why:* this sentence is read by everybody, often it is the only one.
 *Enforced by:* `.claude/agents/application-reviewer.md` (skim_test), `scripts/validation/validate_application.py`, `scripts/validation/validate_form_answers.py`, `scripts/validation/validate_outreach.py`.
 
@@ -287,9 +287,9 @@ When the row `linkedin_posts` of `search-and-apply/sources.md` is active, the ru
 *Enforced by:* `scripts/lib/day_queue.py`, `.claude/agents/connection-agent.md`.
 
 ### Rule 168. The registry of sources
-`search-and-apply/sources.md` lists every board: how it is read, how often, whether it works. A run reads the active rows at their rhythm and keeps a watermark per board and lane. A candidate without a source from the registry is refused. Dead rows stay and are tried once a month. A new board gets its row before it is read.
+`search-and-apply/sources.md` lists every board: how it is read, how often, whether it works. What needs no browser is read with WebFetch or `scripts/lib/web.py`, never with a program of the shell. A run reads the active rows at their rhythm and keeps a watermark per board and lane. A candidate without a source from the registry is refused. Dead rows stay and are tried once a month. A new board gets its row before it is read.
 *Why:* without a list boards are forgotten, read twice, or found dead again and again.
-*Enforced by:* `scripts/validation/sources_registry_check.py`, `scripts/lib/day_queue.py`, `scripts/lib/registry.py`.
+*Enforced by:* `scripts/validation/sources_registry_check.py`, `scripts/lib/day_queue.py`, `scripts/lib/registry.py`, `scripts/lib/web.py`.
 
 ### Rule 169. The order of regions
 `home`, `eu`, `us`, `row` (the rest of the world), or the regions the person set in `profile.json`; `home` is always first. Outside home only what Rule 44 allows. The region stands in the queue, the pack, the tracker and the packet.

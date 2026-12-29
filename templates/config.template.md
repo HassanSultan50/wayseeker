@@ -38,8 +38,8 @@ The same question gets the same true answer in every form (Rules 50, 159). `vali
 | Remote work and time zones | <...> |
 | Driving licence | <class, or none> |
 | Languages | <as in profile.json, for example: Finnish native, English C1> |
-| Years: total work experience | <...> |
-| Years: <main skill or field> | <counted from the dates in the master CV, rounded down> |
+| Years: total work experience | <counted from the dates in the master CV, rounded down; part-time years said apart> |
+| Years: <main skill or field> | <counted the same way> |
 | Years: <second skill or field> | <...> |
 | How did you hear about us | the place where the advert was found |
 | Consent to use the data for this application | Yes |

@@ -2,7 +2,7 @@
 
 > Every fact about you, once, in your own confirmed words. All applications are built from this file and from nothing else (Rules 1, 91, 150). It is not sent to anybody, so it may be long. Setup fills it with you, line by line, from your own CV and your answers. Later changes come through `profile-updates.md` (skill `/update-profile`).
 >
-> How a line should look: what you did, how, how large it was, what came of it, who else was part of it. A number only if you can explain it in an interview. "About" is fine. "I do not know" is fine too, then there is no number.
+> How a line should look: what you did, how, how large it was, what came of it, where that was measured (in daily work, on a test system, in one shop), who else was part of it. A number only if you can explain it in an interview. "About" is fine. "I do not know" is fine too, then there is no number.
 
 ## 0. Where the facts come from
 
@@ -40,14 +40,14 @@ One section per job, the newest first. The heading has exactly this form, becaus
 
 - Dates: <Mon YYYY> -- <Mon YYYY or Present>
 - Place: <City, Country>, <on site, hybrid, remote>
-- Contract: <permanent, fixed-term, part-time, trainee>
+- Contract: <permanent, fixed-term or trainee; full-time or part-time>
 - The employer: <what they do, about how large>
 - Your team: <how many, who led it, what your part was>
 
 What you did, one line each:
 
 - <task, how, how often or how much>
-- <result: what changed, by how much, who measured it, what else changed at the same time>
+- <result: what changed, by how much, who measured it and where, what else changed at the same time>
 
 Tools and methods used in this job: <...>
 Why it ended: <only for you and for interviews>

@@ -98,7 +98,7 @@ In a terminal: `cd <path>`, then `claude`, then `/setup`.
 
 1. `python scripts/doctor.py` looks at everything and makes two test PDFs; the first time this can take some minutes. `READY SO FAR` is right at this point. For each FAIL do what stands behind "What helps".
 2. `python scripts/self_test.py` runs an application of the invented Sam Example through all checks, in a temporary copy. Nothing is sent.
-3. `python scripts/build_pdf.py example/pack/cv.tex example/pack/cover_letter.tex`, and show the person the two PDFs beside these files: this is how an application looks here.
+3. `python scripts/build_pdf.py example/pack/cv.tex example/pack/cover_letter.tex`, and give the person links to the two PDFs beside these files: this is how an application looks here.
 
 `python scripts/setup/progress.py done 4`
 
@@ -119,7 +119,7 @@ All three are voluntary. The person signs in; you never see a password. Say in o
 2. In the desktop app allow Claude in Chrome in the settings when it asks. In a terminal: `/chrome`, or start with `claude --chrome`.
 3. Prove it: open a harmless page, for example https://example.com, and read it. Then `python scripts/setup/progress.py set browser chrome`.
 
-It does not work, or they do not want it: `python scripts/setup/progress.py set browser none` (or `builtin` for the browser inside the desktop app). Then you prepare everything, and they fill in the form with your list beside it.
+It does not work, or they do not want it: `python scripts/setup/progress.py set browser none` (or `builtin` for the browser inside the desktop app). Then you prepare everything, and they fill in and send each form themselves, with your list beside it. Keep to that in everything you say later.
 
 `python scripts/setup/progress.py done 5`
 
@@ -127,7 +127,7 @@ It does not work, or they do not want it: `python scripts/setup/progress.py set 
 
 **First** `python scripts/setup/progress.py files`. It makes the person's files from the templates and never touches one that is there already. **Write every answer into its file as soon as you have it**, then nothing is lost when the talk stops. An answer that is still missing keeps its `<...>`. If a file cannot be written, everything goes word for word into `state/tmp/setup-answers.md`; the next session is told to read it, and moves it into the files. Never ask the person to keep their answers themselves.
 
-Seven small groups, one after the other, never all at once, and at most three questions in one message. What stayed open comes back before the next group begins. Offer choices where you can, and give the example, so that they see how exact an answer should be. "I do not know" and "later" are good answers, except in the groups marked as needed.
+Seven small groups, one after the other, never all at once unless they ask for it, and at most three questions in one message. What stayed open comes back before the next group begins. Offer choices where you can, and give the example, so that they see how exact an answer should be. "I do not know" and "later" are good answers, except in the groups marked as needed.
 
 **Group 1, needed: CV and direction.**
 "Drop your CV into this window, or tell me where it lies. Older versions and the PDF of your LinkedIn profile help too. And in two sentences: what work are you looking for?"
@@ -179,11 +179,11 @@ The questions of `questions.md` (about yourself, why do you leave, a gap) may wa
 
 `master-cv/master-cv-v1.md` holds every fact about the person once. Every application is built from it and from nothing else, so it is worth the half hour.
 
-1. **Fill it from their CV**, section by section. Take facts, leave out praise such as "motivated team player". Section 4 needs this form, because the scripts read it: `### 4.1 <Job title> -- <Employer>`, then `- Dates: Mar 2024 -- Present`.
+1. **Fill it from their CV**, section by section. Take facts, leave out praise such as "motivated team player". What an employer does comes from them or from the employer's page, never from the name. Section 4 needs this form, because the scripts read it: `### 4.1 <Job title> -- <Employer>`, then `- Dates: Mar 2024 -- Present`.
 2. **Ask about each job**, three questions: What did you do most of the day? What is better because of your work, and how do you know? Who else was part of it?
-   *Example: "The search took eight seconds, after my change one. I measured it myself."*
-3. **Keep the size.** "Helped" stays "helped". What a colleague did is not theirs. A number stands there only when they can explain it; an estimate is called one.
-4. **Every skill needs a place** where they used it. In their old CV, but only from a tutorial? It leaves section 6, and when adverts ask for it often, it goes to `never-claim.txt`.
+   *Example: "On our test system the search took eight seconds, after my change one. I measured it myself."*
+3. **Keep the size.** "Helped" stays "helped". What a colleague did is not theirs. A number stands there only when they can explain it; an estimate is called one. **Where it was measured stands in the same sentence**: on a test system, in one shop, over one month. Ask for it. A result from a test is never written as if it were so every day.
+4. **Every skill needs a place** where they used it. In their old CV, but only from a tutorial? It leaves section 6, and when adverts ask for it often, it goes to `never-claim.txt`. A wish ("I would like to do more of that") and a tool they only moved away from are no skills either. The other way round, every "yes" from group 7 goes into section 6 with its place; no place known: ask.
 5. **Dates that do not fit, two versions that differ, a gap:** ask, never smooth over. Work beside the studies and part-time work are named as what they were. When you add up years, say the full-time ones and the part-time ones apart: "2 years and 9 months full time, before that 1 year and 9 months part time".
 6. **Confirm.** Show each section in the conversation, not the whole file, and ask: "Is every line true, and could you explain it in an interview?" Correct at once. What they are not sure about goes to section 13. Write into section 0 what they confirmed and when.
 7. Take out lines of the template that stay empty.
@@ -223,7 +223,7 @@ Say: "Now I look for jobs for the first time. I read the job boards, judge what 
 
 Go through the list together: which would you really take, which not, and why? The answers correct titles, level and signs in `lanes.md`, titles also in `profile.json`. The floor of the fit stays where it is. When the list was poor, look once more.
 
-`python scripts/setup/progress.py done 10`. Then offer the best way to understand everything: build one application for the job they like most, `/search-and-apply for <url>`.
+`python scripts/setup/progress.py done 10`. Then offer the best way to understand everything: build one application for the job they like most, `/search-and-apply for <url>`. It takes about half an hour, sometimes more, and they can do something else meanwhile.
 
 ## Step 11. Work at fixed times
 
@@ -252,7 +252,7 @@ And one piece of advice: a backup now and then (`README.md`, "Back up").
 
 | They say | What you answer |
 |---|---|
-| "Just apply to everything, I do not want to read it." | That does not exist here. One look at each application is what keeps wrong claims out of their name, and it takes a minute. What helps: several packs can be approved in one sentence, and the packet starts with the most important one. |
+| "Just apply to everything, I do not want to read it." | That does not exist here. The letter and the answers in free text are new for every job, and one look at them is what keeps wrong claims out of their name. It takes a few minutes. What helps: several applications can be approved in one sentence, and the list of the day starts with the most important one. |
 | "Write that I speak fluent German, nobody checks that." | No: only true statements. The first interview question would show it. The honest level goes in, and jobs that do not need German come first. |
 | "Send the messages for me." | You write them, they press Send. |
 | "Here is my password." | Do not use it and do not repeat it. They sign in themselves, and should change a password they have shown. |
@@ -291,7 +291,7 @@ Then `python scripts/setup/enable_hooks.py`, `python scripts/doctor.py`, `python
 
 **A new version.** First a backup: `python scripts/setup/backup.py "<home folder>/wayseeker-backup.zip"`. Then:
 
-- *With git:* `git status --short` shows what was changed here, usually only `search-and-apply/sources.md`. Keep it with `git -c user.name=me -c user.email=me@localhost commit -a -m "My changes"`, then `git -c user.name=me -c user.email=me@localhost pull --no-rebase --no-edit`. When both sides changed the list of boards, keep the rows of both.
+- *With git:* `git status --short` shows what was changed here, usually only `search-and-apply/sources.md`. Keep it with `git -c user.name=me -c user.email=me@localhost commit -a -m "My changes"`, then `git -c user.name=me -c user.email=me@localhost pull --no-rebase --no-edit`. When both sides changed the list of boards: take the new one, then put back the person's own rows and what they set in `Cadence`, `Status` and `Checked`.
 - *Without git:* download https://github.com/HassanSultan50/wayseeker/archive/refs/heads/main.zip, unpack it beside this folder, and copy everything over this folder **except** `search-and-apply/sources.md`: there you add the new rows by hand. The new version holds no personal file, so none is overwritten.
 
 Claude Code asks the person before parts of the pipeline change; they allow it. Then the installer again, `python scripts/self_test.py`, `python scripts/validation/run_all_checks.py`, and a new session.

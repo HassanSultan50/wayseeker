@@ -18,12 +18,12 @@ Your brief says which of the three jobs below you do, for which lane or company,
 5. Every candidate goes into the queue before anybody scores it: JSON to `state/tmp/candidate.json`, then `python scripts/lib/day_queue.py add --json-file state/tmp/candidate.json`. Read the answer; `CHECK` lines go into your report.
 6. 403, 429 or a CAPTCHA ends that board for today. Set the row to `recheck` when it happens twice in a row.
 
-Plain requests: the WebFetch tool, or one request in the shell. Pages that need a browser: Claude in Chrome, your own tab, closed afterwards. One page after the other. No script that loops.
+How a row is read stands in its column `Access`. `plain`: the WebFetch tool; ask it for every title with employer, place, date and link. `script`: the command in the row. `browser`: Claude in Chrome, your own tab, closed afterwards. Not `curl` or another program in the shell: that asks the person for a permission they cannot judge. One page after the other. No script that loops.
 
 ## Job B: gates and score for one advert
 
 1. Open the advert, on the employer's own page when there is one. Closed: `set --stage closed`, one line, done.
-2. Save it word for word to `cvs/<company>/<role>/posting.md`, first line: address, date, source. The names of the two folders come from `python scripts/lib/text_tools.py company "<company>"` and `python scripts/lib/text_tools.py slug "<role>"`. Skip the folder when a gate fails clearly on first reading.
+2. Save it word for word: `python scripts/lib/web.py page "<address>" --out cvs/<company>/<role>/posting.md --source <id>` writes it with address, date and source on top. Look whether the whole advert is there. When the page needs a browser, copy its text from there with the Write tool, first line: address, date, source. The names of the two folders come from `python scripts/lib/text_tools.py company "<company>"` and `python scripts/lib/text_tools.py slug "<role>"`. Skip the folder when a gate fails clearly on first reading.
 3. Write `search-and-apply/<company>/career.md`:
 
    ```

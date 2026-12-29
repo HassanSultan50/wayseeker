@@ -8,6 +8,8 @@ from __future__ import annotations
 import codecs
 import json
 import os
+import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -140,6 +142,17 @@ def json_argument(text, file):
         except OSError:
             pass
     return value
+
+
+def typed(script: str, *rest: str) -> str:
+    """The line that a person types in a terminal of their own, opened in this folder. There the word python may mean nothing, or an old one."""
+    program = sys.executable or "python"
+    for here in (str(ROOT), str(CODE)):
+        if program.startswith(here + os.sep):
+            program = program[len(here) + 1:]
+    if re.search(r"[^\w./\\:~-]", program):   # PowerShell needs a sign before a name in quotes
+        program = f'& "{program}"' if os.name == "nt" else shlex.quote(program)
+    return " ".join((program, script, *rest))
 
 
 def stdin_text() -> str:

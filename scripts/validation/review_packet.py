@@ -256,7 +256,7 @@ def pack_block(n: int, job_dir: Path, review: dict, m: dict, section: str, waits
         out.append(f"- **You approved it** on {settings.local_day((review.get('approval') or {}).get('approved_at'))}. It is not sent yet.")
     elif section == "A":
         more = ' --user-directed "<your reason>"' if m["score"] is not None and m["score"] < settings.fit_floor() else ""
-        out.append(f"- To approve: tell Claude in your own words, or type in a terminal: `python scripts/validation/application_gate.py {name} --approve{more}`")
+        out.append(f"- To approve: tell Claude in your own words, or type in a terminal opened in this folder: `{paths.typed('scripts/validation/application_gate.py', name, '--approve')}{more}`")
     return out + [""]
 
 

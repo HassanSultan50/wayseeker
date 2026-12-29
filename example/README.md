@@ -25,7 +25,7 @@ Your own files are made by the setup. Nothing of this example is copied into the
 3. **`pack/meta-data.md`**, the score, line by line, all gaps, and the weakest point.
 4. **`pack/ats-terms.txt`**, the words a machine will look for.
 5. **`pack/cv.tex`**. The first bullet answers the first task of the advert. The words are the advert's, the sentences are not. The better numbers of the second job come with their other cause. SAP HCM is not there, because there is no work behind it.
-6. **`pack/cover_letter.tex`**. Who is writing; one thing about this employer from a page that was opened; one story; how Sam works; the first weeks; the practical points. The other collective agreement appears once, as something Sam wants to learn, not as an excuse.
+6. **`pack/cover_letter.tex`**. Who is writing; one thing about this employer from a page that was opened; one story, with the count and who counted; how Sam works; the first weeks, out of what Sam did in the job before; the practical points. The other collective agreement appears once, as something Sam wants to learn, not as an excuse.
 7. **`pack/form-answers.md`**. Direct questions get the plain truth: "Have you worked with SAP HCM?" "No."
 8. **`pack/reach.md`**, the person behind the job.
 

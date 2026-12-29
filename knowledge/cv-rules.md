@@ -71,9 +71,9 @@ Never: "Additional Information", "Key Projects", "Selected Projects", "Notable P
 
 ## 6. Wording
 
-- Every bullet starts with a verb and says something that could be checked.
+- Every bullet starts with a verb and says something that could be checked. No remarks beside the matter ("most of my work", "with nothing else changed").
 - **A change is a percentage, a size is plain words** (Rule 153). "Cut the closing time by about a third." "Several hundred deliveries a day." Not the internal figure of an old employer. A number is never invented; when a real one is missing, ask the person in `profile-updates.md` and write the bullet without it.
-- **Tell a result completely**: what was measured, by whom or with what, and what else changed. "Errors in the monthly report fell by about half after we changed the template and I checked the entries weekly" names both causes. "I cut errors by half" does not.
+- **Tell a result completely**: what was measured, where, by whom or with what, and what else changed, if something did. A result from a test system, one place or a short time says so in the same line. "Errors in the monthly report fell by about half after we changed the template and I checked the entries weekly" names both causes. "I cut errors by half" does not.
 - **Say who did what** (Rule 149). "Built", "led" and "designed" only for what the person themselves built, led or designed. With others: "with a team of four", "took part in". What a tool, an AI assistant, a template or a bought service did is "set up", "used" or "checked".
 - Tools the person works with are skills and stay. Names of products that only sit inside a result are replaced by what they do.
 - Say the thing under the advert's name when the work is the same: "stock control" and "inventory management" are one task. When it is not the same, it is a neighbouring skill and is called what it was.

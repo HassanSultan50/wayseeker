@@ -138,6 +138,9 @@ def _split_header(rest: str) -> tuple:
     return rest.strip(), ""
 
 
+PART_TIME = re.compile(r"^[ \t]*[-*][ \t]*Contract:.*?(?:part[- ]?time|osa-aika|teilzeit|temps partiel|tiempo parcial|tempo parcial|deltid)", re.M | re.I)
+
+
 class MasterCV:
     """The master CV in the form the checks need."""
 
@@ -155,6 +158,18 @@ class MasterCV:
             title, employer = _split_header(m.group(1))
             self.jobs.append({"title": title, "employer": employer, "text": m.group(0)})
         self.work_years = years_of("\n".join(j["text"] for j in self.jobs))
+        self.full_years = years_of("\n".join(j["text"] for j in self.jobs if not PART_TIME.search(j["text"])))   # part-time work counts apart
+        part = self.work_years - self.full_years
+        self.years_text = f"{self.work_years:.1f} years" + (f", of these {self.full_years:.1f} full time and {part:.1f} part time" if part >= 0.1 else "")
+
+    def years_problem(self, n: float) -> tuple:
+        """(is it wrong for sure, why) for a claim of n years of work; ("", "") when the dates carry it (Rule 107)."""
+        if n > self.work_years + 0.6:
+            return True, f"the work in the master CV adds up to {self.years_text} (Rule 107)"
+        if n > self.full_years + 0.6:
+            how = "say which part was part time, or give the smaller number" if self.full_years >= 1 else "say that it was part time"
+            return False, f"this counts part-time work like full-time work, the master CV has {self.years_text}: {how} (Rule 107)"
+        return False, ""
 
     def has(self, term) -> bool:
         return contains(self.phrase, term) or (not words(term) and nfc(term).strip() in self.text) or (

@@ -224,7 +224,20 @@ def answer(key: str, text: str) -> bool:
 
 # --- commands -------------------------------------------------------------------------------------------
 
+def stamp(job_dir: Path) -> None:
+    """The time of the review comes from the clock and not from the reviewer, once in every round."""
+    if not packs.review_path(job_dir).is_file():
+        return
+    with safe_json.locked(packs.review_path(job_dir)):
+        review = packs.load_review(job_dir)
+        r = review.get("reviewer")
+        if isinstance(r, dict) and r and r.get("stamped_round") != (r.get("round") or 1):
+            r["reviewed_at"], r["stamped_round"] = settings.now_iso(), r.get("round") or 1
+            packs.save_review(job_dir, review)
+
+
 def record(job_dir: Path) -> int:
+    stamp(job_dir)
     job = packs.slug(job_dir)
     gaps = (packs.load_review(job_dir).get("reviewer") or {}).get("profile_gaps")
     if not isinstance(gaps, dict):

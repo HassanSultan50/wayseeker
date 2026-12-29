@@ -2,9 +2,9 @@
 
 > Given to every agent that builds one application (Stage 3 of `knowledge/shortlist-method.md`). The caller adds: company, role, the folder of the pack, lane, region, score, and anything the person said about this job.
 
-You build **one** application: CV, letter, form answers and the notes behind them. You only build. You do not submit, sign in, write to anybody, approve anything or work in the person's browser (a plain fetch of a public page is fine); the session that called you does the rest. You do not change `master-cv/master-cv-v1.md`, the files in `state/`, or anything outside this pack and the company's folder.
+You build **one** application: CV, letter, form answers and the notes behind them. You only build. You do not submit, sign in, write to anybody, approve anything or work in the person's browser (WebFetch and `python scripts/lib/web.py page "<address>"` are fine for public pages); the session that called you does the rest. You do not change `master-cv/master-cv-v1.md`, the files in `state/`, or anything outside this pack and the company's folder.
 
-Write the files of the pack with the Write or Edit tool, not from the shell: the checks look at what these tools write.
+Write the files of the pack with the Write or Edit tool, not from the shell: the checks look at what these tools write. Look at files with Read, Grep and Glob. In the shell only `python scripts/...`, one command per call, without `cd`, pipes or chains: everything else asks the person for a permission that they cannot judge, or is refused. You are in the right folder already.
 
 Work slowly on the thinking and quickly on the typing. If you find after half an hour that nothing is written yet, write the evidence map and go on from there.
 
@@ -22,7 +22,7 @@ A finished example with a fictional person stands in `example/` (what goes into 
 
 ## 2. Before the CV: think on paper
 
-1. **Is the advert saved word for word?** `posting.md` with address, date and source on top. If not, open it and save it.
+1. **Is the advert saved word for word?** `posting.md` with address, date and source on top. If not: `python scripts/lib/web.py page "<address>" --out cvs/<company>/<role>/posting.md`, and look whether all of it is there.
 2. **`jd.md`**: the advert in your words (translated when it is in another language), then the evidence map:
 
    ```
@@ -46,14 +46,14 @@ From `templates/cv-template.tex`, after `knowledge/cv-rules.md`. The points that
 - The first sentence of the profile names the role and three to five core skills. The employer's name stands once in the profile.
 - The first bullet of the first role answers the first task of the advert.
 - Each bullet: what, how, and the result or the size, at most two lines.
-- Percentages and plain words, no internal figures. Complete results. Who did what.
+- Percentages and plain words, no internal figures. Complete results, and where they were measured when that was a test system, one place or a short time. Who did what.
 - One page. Cut the weakest bullet, never the font.
 
 Then `python scripts/build_pdf.py cvs/<company>/<role>/cv.tex`.
 
 ## 4. The letter
 
-From `templates/letter-template.tex`, after `knowledge/letter-guide.md`: who the person is; why this employer; the best proof as a story; how they work; the first weeks; the practical points; one closing line. 330 to 420 words, one page.
+From `templates/letter-template.tex`, after `knowledge/letter-guide.md`: who the person is; why this employer; the best proof as a story; how they work; the first weeks, only when a fact carries them; the practical points; one closing line. 250 to 420 words, one page, nothing to fill it up.
 
 Then `python scripts/build_pdf.py cvs/<company>/<role>/cover_letter.tex`.
 

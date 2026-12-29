@@ -58,7 +58,9 @@ class OneMistake(Folder):
         self.fails("skills that the master CV does not show: Tableau", CV, "Mepco, Excel, Power Query, VAT", "Mepco, Excel, Tableau, VAT")
         self.fails("never-claim.txt", CV, "Mepco, Excel, Power Query, VAT", "Mepco, SAP, Excel, VAT")
         self.fails("numbers that stand neither", CV, LINE, "Run the monthly payroll of two companies with 350 employees.")
-        self.fails("but the work in the master CV adds up to", CV, "with years of monthly payroll", "with 25 years of monthly payroll")
+        self.fails("the work in the master CV adds up to", CV, "with years of monthly payroll", "with 25 years of monthly payroll")
+        self.change("master-cv/master-cv-v1.md", "- Dates: Sep 2019 -- Feb 2023\n", "- Dates: Sep 2019 -- Feb 2023\n- Contract: permanent, part-time\n")
+        self.warns("counts part-time work like full-time work", CV, "with years of monthly payroll", "with 7 years of monthly payroll")
 
     def test_the_words(self):
         """Rules 2, 20, 101, 152.6, 152.7, 155.1."""
@@ -83,8 +85,10 @@ class OneMistake(Folder):
         self.fails("does not name Aurora Têxtil", LETTER, None, self.read(LETTER).replace("Aurora Têxtil Oy", "Nordwind Oy").replace("Aurora Têxtil", "Nordwind"))
         self.fails("is no employer of the master CV", LETTER, r"In my present job at Mäkelä Metalli I went", "When I worked at Volvo Trucks I went")
         text = self.read(LETTER)
-        start, end = text.index("I work with lists and I talk"), text.index("I use Finnish at work")
-        self.warns("words between greeting and sign-off", LETTER, text[start:end], "")
+        story, weeks, end = (text.index(s) for s in ("In my present job at Mäkelä Metalli I went", "In the first weeks with you", "I use Finnish at work"))
+        self.warns("words between greeting and sign-off", LETTER, text[story:end], "")
+        got = self.after(LETTER, text[weeks:end], "")   # nothing true to say about the first weeks: the letter goes without them
+        self.assertEqual((got["fails"], got["warnings"]), ([], []))
 
     def test_the_letter_to_somebody_else(self):
         self.ok("lib/day_queue.py", "add", "--json", json.dumps({"company": "Nordwind Oy", "role": "Clerk", "url": "https://example.com/9", "source": "person", "lane": "books"}))
@@ -183,6 +187,19 @@ class Dates(unittest.TestCase):
             self.assertEqual(got, (set(numbers), set(years), set(months)), text)
         self.assertEqual(facts.month_years("Mar 2023, 4/2024", words=False), {(2024, 4)})
         self.assertAlmostEqual(facts.years_of("01/2020 -- 12/2020 and 2021-01 -- 2021-06"), 1.5)
+
+    def test_part_time_years_stand_apart(self):
+        """Rule 107: 2 years full time and 2 part time are not said as 4 years of full work."""
+        jobs = "## 4. Work\n\n### 4.1 Tester -- Alpha Oy\n\n- Dates: 01/2020 -- 12/2021\n- Contract: permanent, full-time\n\n### 4.2 Trainee -- Beta Oy\n\n- Dates: 01/2018 -- 12/2019\n- Contract: {}\n"
+        for word in ("trainee, part-time", "part time, 20 hours a week", "osa-aikainen", "Teilzeit", "temps partiel", "tiempo parcial", "a tempo parcial", "deltid"):
+            cv = facts.MasterCV(jobs.format(word))
+            self.assertEqual((cv.work_years, cv.full_years), (4, 2), word)
+            self.assertEqual(cv.years_text, "4.0 years, of these 2.0 full time and 2.0 part time")
+            self.assertEqual([cv.years_problem(n)[0] for n in (2, 4, 5)], [False, False, True])
+            self.assertEqual([bool(cv.years_problem(n)[1]) for n in (2, 4, 5)], [False, True, True])
+        whole = facts.MasterCV(jobs.format("permanent"))
+        self.assertEqual((whole.full_years, whole.years_text, whole.years_problem(4)), (4, "4.0 years", (False, "")))
+        self.assertIn("say that it was part time", facts.MasterCV(jobs.format("deltid").replace("full-time", "part-time")).years_problem(4)[1])
 
 
 class Keywords(Folder):

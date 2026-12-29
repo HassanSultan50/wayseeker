@@ -227,8 +227,8 @@ def approve(job_dir: Path, user_directed: str = None) -> int:
         return code
     slug = packs.slug(job_dir)
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
-        print("NOT APPROVED: this way needs the person at a terminal of their own (Rule 155). There they run: python scripts/validation/application_gate.py "
-              f"cvs/{slug} --approve. Or they say it in the conversation, and their words are entered with --approve-from-chat")
+        print("NOT APPROVED: this way needs the person at a terminal of their own (Rule 155), opened in this folder. There they type: "
+              f"{paths.typed('scripts/validation/application_gate.py', 'cvs/' + slug, '--approve')}\nOr they say it in the conversation, and their words are entered with --approve-from-chat")
         return NO_TERMINAL
     summary(job_dir, score, user_directed)
     phrase = f"approve {slug}"
@@ -266,7 +266,7 @@ def check(job_dir: Path, files) -> int:
     if stops:
         print(f"BLOCKED: {stops[0]}")
         return NOT_APPROVED
-    next_step = f"the person approves it first: python scripts/validation/application_gate.py {name} --approve, or their words with --approve-from-chat"
+    next_step = f"the person approves it first: their words with --approve-from-chat, or typed in a terminal of their own: {paths.typed('scripts/validation/application_gate.py', name, '--approve')}"
     if not review:
         print(f"BLOCKED: {name} was never checked (Rule 155): validate_application.py, the application-reviewer, then {next_step}")
         return NOT_APPROVED

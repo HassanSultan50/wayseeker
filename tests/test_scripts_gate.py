@@ -94,7 +94,7 @@ class Approval(Folder):
 
     def test_the_way_in_the_terminal_needs_a_terminal(self):
         self.ready_pack()
-        self.refused(GATE, PACK, "--approve", code=3, says="at a terminal of their own")
+        self.assertIn(f"scripts/validation/application_gate.py {PACK} --approve\n", self.refused(GATE, PACK, "--approve", code=3, says="at a terminal of their own"))
         self.assertNotIn("approval", self.data(RECORD))
 
     @unittest.skipIf(os.name == "nt", "a terminal cannot be played on Windows")

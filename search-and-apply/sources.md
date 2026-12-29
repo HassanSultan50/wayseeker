@@ -10,7 +10,7 @@ The columns, in this order:
 - **Board**: its name.
 - **Region**: where the board is useful: `any`, `eu`, `us`, `row`, or a country code such as `fi`. A row with a country code is read only when it is the person's home country (`home.code` in `profile.json`).
 - **Lanes**: `any`, or lane ids of `profile.json`, separated by spaces.
-- **Access**: `curl` is a plain request without a browser (WebFetch, or one request in the shell), `browser` is Claude in Chrome, `mcp` is a connector.
+- **Access**: `plain` is a page without a browser, read with WebFetch; `script` is a command of this folder; `browser` is Claude in Chrome; `mcp` is a connector. Not `curl` in the shell: it asks the person for a permission every time. The whole text of one advert comes from `python scripts/lib/web.py page "<address>"`.
 - **Query or URL pattern**: where and how to search.
 - **Cadence**: `run` in every day run, `daily`, `weekly`, `monthly`, `off`.
 - **Status**: `live`, `browser` and `mcp` are active. `recheck`: try it once a month. `listing-only`: not read by the runs, because it gives no way to apply or was switched off for this person. `dead`: gone, stays as a reminder, with the day it was found dead in the next column.
@@ -32,36 +32,36 @@ In the patterns `<term>` is a job title of the lane, `<Country>` the home countr
 | linkedin_remote | LinkedIn jobs, remote | any | any | browser | `https://www.linkedin.com/jobs/search/?keywords=<term>&location=European%20Union&f_WT=2&f_TPR=r86400&sortBy=DD` | off | listing-only | never | Then `location=United%20States` and `location=Worldwide`, as far as the regions of the person allow. Keep only adverts open to somebody in the home country (Rule 44). |
 | indeed | Indeed | any | any | mcp | the Indeed connector: search with each title of the lane and the home country | run | mcp | never | Only when the person connected it (claude.ai, Connectors). Ten results per search, not sorted by date, so use every title. Reading only; apply on the employer's page. |
 | hiring_cafe | hiring.cafe | any | any | browser | `https://hiringcafe.com/` with `<term>`, first with the home country, then remote | run | browser | never | Collects the career pages of many companies; the address hiring.cafe leads to it. Only readable in the browser. Details below. |
-| company_pages | Career pages of chosen employers | any | any | curl | the list "Employers to watch" in `search-and-apply/lanes.md` | weekly | live | never | Adverts that never reach a board. Addresses by system below. |
-| eures | EURES, the job portal of the EU | eu | any | curl | POST `https://europa.eu/eures/api/jv-searchengine/public/jv-search/search` | weekly | live | never | Holds the adverts of the public employment services of Europe, every occupation. Body below. Daily for a country whose own service has no better page. |
-| workable_search | Workable job search | any | any | curl | `https://jobs.workable.com/api/v1/jobs?query=<term>&location=<Country>&day_range=30` | weekly | live | never | Add `&workplace=remote` for remote jobs. At most eight requests a run, five seconds apart. The country shown is sometimes only a system field: read the text. |
-| arbeitnow | Arbeitnow | eu | any | curl | `https://www.arbeitnow.com/api/job-board-api` | weekly | live | never | Germany and neighbours, many jobs in English. Filter titles yourself. |
-| himalayas | Himalayas | any | any | curl | `https://himalayas.app/jobs/api/search?q=<term>&sort=recent` | daily | live | never | Remote, all occupations; `locationRestrictions` says who may apply. |
-| jobicy | Jobicy | any | any | curl | `https://jobicy.com/api/jobs?count=100&geo=europe` | weekly | live | never | Remote; `geo` also takes a country; `jobGeo` says who may apply. |
-| weworkremotely | We Work Remotely | any | any | curl | `https://weworkremotely.com/remote-jobs.rss` | daily | live | never | Remote, the newest hundred. The region field is often only a default: read the advert. |
-| remoteok | Remote OK | any | any | curl | `https://remoteok.com/api` | daily | live | never | Remote, the newest hundred, mostly IT, some sales and support. Its terms ask for a link back to the advert. |
-| euremotejobs | EU Remote Jobs | eu | any | curl | `https://euremotejobs.com/jm-ajax/get_listings/?per_page=100` | daily | live | never | Remote inside the EU, newest first. Search words are ignored: filter titles yourself. |
+| company_pages | Career pages of chosen employers | any | any | plain | the list "Employers to watch" in `search-and-apply/lanes.md` | weekly | live | never | Adverts that never reach a board. Addresses by system below. |
+| eures | EURES, the job portal of the EU | eu | any | script | `python scripts/lib/web.py eures --term "<term>" --country <code>` | daily | live | never | Holds the adverts of the public employment services of Europe, every occupation. The date is the day the advert was made. Some services leave out the employer: the address shows it. |
+| workable_search | Workable job search | any | any | plain | `https://jobs.workable.com/api/v1/jobs?query=<term>&location=<Country>&day_range=30` | weekly | live | never | Add `&workplace=remote` for remote jobs. At most eight requests a run, five seconds apart. The country shown is sometimes only a system field: read the text. |
+| arbeitnow | Arbeitnow | eu | any | plain | `https://www.arbeitnow.com/api/job-board-api` | weekly | live | never | Germany and neighbours, many jobs in English. Filter titles yourself. |
+| himalayas | Himalayas | any | any | plain | `https://himalayas.app/jobs/api/search?q=<term>&sort=recent` | daily | live | never | Remote, all occupations; `locationRestrictions` says who may apply. |
+| jobicy | Jobicy | any | any | plain | `https://jobicy.com/api/jobs?count=100&geo=europe` | weekly | live | never | Remote; `geo` also takes a country; `jobGeo` says who may apply. |
+| weworkremotely | We Work Remotely | any | any | plain | `https://weworkremotely.com/remote-jobs.rss` | daily | live | never | Remote, the newest hundred. The region field is often only a default: read the advert. |
+| remoteok | Remote OK | any | any | plain | `https://remoteok.com/api` | daily | live | never | Remote, the newest hundred, mostly IT, some sales and support. Its terms ask for a link back to the advert. |
+| euremotejobs | EU Remote Jobs | eu | any | plain | `https://euremotejobs.com/jm-ajax/get_listings/?per_page=100` | daily | live | never | Remote inside the EU, newest first. Search words are ignored: filter titles yourself. |
 | remote_rocketship | Remote Rocketship | any | any | browser | `https://www.remoterocketship.com/remote-jobs/?page=1&sort=DateAdded&jobTitle=<term>&locations=<Country>` | daily | browser | never | Marks jobs that are not on LinkedIn, so fewer people apply. Its date is the day it was found; take the real date from the employer's page. |
-| workingnomads | Working Nomads | any | any | curl | `https://www.workingnomads.com/api/exposed_jobs/` | weekly | live | never | Remote, many marketplaces among them. |
-| hn_whoishiring | Hacker News, "Who is hiring?" | any | any | curl | `https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=3` | monthly | live | never | IT only. One thread a month, written by the people who hire. Details below. |
-| ycombinator_jobs | Y Combinator jobs | any | any | curl | `https://www.ycombinator.com/jobs/location/europe` | weekly | live | never | IT only, start-ups. Also `/jobs/location/remote`; many of those mean the United States only. |
-| justjoinit | Just Join IT | eu | any | curl | `https://justjoin.it/api/candidate-api/offers?categories=<category>&remoteWorkOptions=remote&sortBy=publishedAt&orderBy=descending&from=0&itemsCount=100` | weekly | live | never | IT only. Poland and neighbours; many are contracts for people in Poland. Categories such as `testing`, `ai`, `python`, `data`. |
-| python_org | Python.org jobs | any | any | curl | `https://www.python.org/jobs/feed/rss/` | weekly | live | never | IT only. Small employers with a direct contact. |
-| qaanywhere | QAAnywhere | any | any | curl | `https://qaanywhere.com/feed.xml` | daily | live | never | IT only, remote testing jobs. |
+| workingnomads | Working Nomads | any | any | plain | `https://www.workingnomads.com/api/exposed_jobs/` | weekly | live | never | Remote, many marketplaces among them. |
+| hn_whoishiring | Hacker News, "Who is hiring?" | any | any | plain | `https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=3` | monthly | live | never | IT only. One thread a month, written by the people who hire. Details below. |
+| ycombinator_jobs | Y Combinator jobs | any | any | plain | `https://www.ycombinator.com/jobs/location/europe` | weekly | live | never | IT only, start-ups. Also `/jobs/location/remote`; many of those mean the United States only. |
+| justjoinit | Just Join IT | eu | any | plain | `https://justjoin.it/api/candidate-api/offers?categories=<category>&remoteWorkOptions=remote&sortBy=publishedAt&orderBy=descending&from=0&itemsCount=100` | weekly | live | never | IT only. Poland and neighbours; many are contracts for people in Poland. Categories such as `testing`, `ai`, `python`, `data`. |
+| python_org | Python.org jobs | any | any | plain | `https://www.python.org/jobs/feed/rss/` | weekly | live | never | IT only. Small employers with a direct contact. |
+| qaanywhere | QAAnywhere | any | any | plain | `https://qaanywhere.com/feed.xml` | daily | live | never | IT only, remote testing jobs. |
 | ministry_of_testing | Ministry of Testing jobs | any | any | browser | `https://www.ministryoftesting.com/jobs` | weekly | browser | never | IT only, testing jobs, many in the United Kingdom. |
 
 ## 2. Finland: a worked example of a country set
 
 | id | Board | Region | Lanes | Access | Query or URL pattern | Cadence | Status | Checked | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| duunitori | Duunitori | fi | any | curl | `https://duunitori.fi/tyopaikat?haku=<term>&order_by=date_posted` | run | live | never | The largest Finnish board; carries most adverts of the others. Search with Finnish and English titles. |
-| tyomarkkinatori | Työmarkkinatori | fi | any | curl | POST `https://tyomarkkinatori.fi/api/jobpostingfulltext/search/v2/search` | daily | live | never | The public employment service, every occupation. Body below. |
+| duunitori | Duunitori | fi | any | plain | `https://duunitori.fi/tyopaikat?haku=<term>&order_by=date_posted` | run | live | never | The largest Finnish board; carries most adverts of the others. Search with Finnish and English titles. |
+| tyomarkkinatori | Työmarkkinatori | fi | any | script | `python scripts/lib/web.py tyomarkkinatori --term "<term>"` | daily | live | never | The public employment service, every occupation, with the closing date. |
 | jobly | Jobly | fi | any | browser | `https://www.jobly.fi/tyopaikat?search=<term>` | daily | browser | never | 20 cards a page, `&page=<n>` counts from 0, no strict order by date. |
-| workinfinland | Work in Finland | fi | any | curl | `https://www.workinfinland.com/api/jobs/` | daily | live | never | Jobs in English, all in one list. No posting date; filter titles yourself. |
-| thehub | The Hub | fi | any | curl | `https://thehub.io/jobs?countryCode=FI&page=<n>` | weekly | live | never | Start-ups. Applying there needs an account: go to the company's own page. |
-| kuntarekry | Kuntarekry | fi | any | curl | `https://www.kuntarekry.fi/fi/tyopaikat/sivu<n>/?limit=48` | weekly | live | never | Towns, schools, care, hospitals. Finnish is nearly always required. Applying needs the person's sign-in. |
-| valtiolle | Valtiolle.fi | fi | any | curl | `https://valtiolle.fi/fi/tyopaikat/sivu<n>/?limit=48` | weekly | live | never | State jobs. Closing times to the minute, language law (Rule 136). |
-| academicwork | Academic Work | fi | any | curl | `https://www.academicwork.fi/avoimet-tyopaikat` | weekly | live | never | Staffing agency, first and second jobs. Look for the client behind the advert. |
+| workinfinland | Work in Finland | fi | any | plain | `https://www.workinfinland.com/api/jobs/` | daily | live | never | Jobs in English, all in one list. No posting date; filter titles yourself. |
+| thehub | The Hub | fi | any | plain | `https://thehub.io/jobs?countryCode=FI&page=<n>` | weekly | live | never | Start-ups. Applying there needs an account: go to the company's own page. |
+| kuntarekry | Kuntarekry | fi | any | plain | `https://www.kuntarekry.fi/fi/tyopaikat/sivu<n>/?limit=48` | weekly | live | never | Towns, schools, care, hospitals. Finnish is nearly always required. Applying needs the person's sign-in. |
+| valtiolle | Valtiolle.fi | fi | any | plain | `https://valtiolle.fi/fi/tyopaikat/sivu<n>/?limit=48` | weekly | live | never | State jobs. Closing times to the minute, language law (Rule 136). |
+| academicwork | Academic Work | fi | any | plain | `https://www.academicwork.fi/avoimet-tyopaikat` | weekly | live | never | Staffing agency, first and second jobs. Look for the client behind the advert. |
 | barona | Barona | fi | any | browser | `https://www.barona.fi/tyopaikat/` | weekly | browser | never | Staffing agency: logistics, industry, care, office. |
 
 Oikotie Työpaikat has closed, and Monster Finland is Jobly now.
@@ -71,7 +71,7 @@ Oikotie Työpaikat has closed, and Monster Finland is Jobly now.
 During setup, when the home country has no table here, you make one with the person, in a quarter of an hour:
 
 1. **Start with these three**: the public employment service (almost every country has one, open and without an account), the largest private board, and the board of the trade (nurses, teachers, building, IT). Ask the person where people in their trade look. The list below gives names to begin with.
-2. **Try each one** with one title of the person: does a plain request show the adverts, or only the browser? Can it sort by date? Is the posting date shown?
+2. **Try each one** with one title of the person: does WebFetch show the adverts, or only the browser? Can it sort by date? Is the posting date shown?
 3. **Write a row** for each that works, `Region` with the country code, `Checked` with the date of today, in a table of the same ten columns under its own heading, "Germany" for example. What does not work gets `recheck`.
 4. **Five to eight boards are enough.** Most adverts stand on several.
 5. `python scripts/validation/sources_registry_check.py`.
@@ -106,23 +106,7 @@ Names to begin with (look each one up before you rely on it):
 
 **hiring.cafe.** Type the title into the search box, choose place or "Remote", "past 24 hours" and "newest first", then read the page text. The address of the page keeps the search, so the next run can open it directly. If a check of the browser appears, stop.
 
-**Career pages.** Most run on one of a few systems, and some of them have a public list: Ashby `https://api.ashbyhq.com/posting-api/job-board/<company>`; Greenhouse `https://boards-api.greenhouse.io/v1/boards/<company>/jobs`; Recruitee `https://<company>.recruitee.com/api/offers/`; Teamtailor: the page `/jobs` of the career site. For the others open the page.
-
-**EURES**, body of the request:
-
-```json
-{"resultsPerPage": 50, "page": 1, "sortSearch": "BEST_MATCH", "keywords": [{"keyword": "<term>", "specificSearchCode": "EVERYWHERE"}], "publicationPeriod": "LAST_WEEK", "occupationUris": [], "skillUris": [], "requiredExperienceCodes": [], "positionScheduleCodes": [], "sectorCodes": [], "educationAndQualificationLevelCodes": [], "positionOfferingCodes": [], "locationCodes": ["<country code>"], "euresFlagCodes": [], "otherBenefitsCodes": [], "requiredLanguages": [], "minNumberPost": null, "requestLanguage": "en"}
-```
-
-`sortSearch` works only with `BEST_MATCH`; look at `creationDate` yourself.
-
-**Työmarkkinatori**, body of the request, `Content-Type: application/json`:
-
-```json
-{"query": "<term>", "filters": {"publishedAfter": "YYYY-MM-DDT00:00:00Z", "freeTextOperator": "AND"}, "paging": {"pageNumber": 0, "pageSize": 30}, "sorting": "LATEST"}
-```
-
-One advert with employer and address for applying: `https://tyomarkkinatori.fi/api/jobposting-new/v1/public/jobpostings/<id>`.
+**Career pages.** Most run on one of a few systems, and some of them have a public list: Ashby `https://api.ashbyhq.com/posting-api/job-board/<company>`; Greenhouse `https://boards-api.greenhouse.io/v1/boards/<company>/jobs`; Recruitee `https://<company>.recruitee.com/api/offers/`; Teamtailor: the page `/jobs` of the career site. For the others open the page. `python scripts/lib/web.py page` reads one advert of nearly all of them word for word.
 
 **Hacker News.** The request gives the number of the newest thread; `https://hn.algolia.com/api/v1/items/<number>` gives its posts. Keep those that say REMOTE together with the home country, Europe, EMEA, worldwide or anywhere. Many want an application by email: that is a draft the person sends (Rule 77).
 

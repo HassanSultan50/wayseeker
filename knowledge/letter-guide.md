@@ -14,7 +14,7 @@ CV and letter are in the same language. A translation must read as if it had bee
 
 ## 2. The shape
 
-One page, 330 to 420 words, from `templates/letter-template.tex`. Date, employer with the named contact, a bold line `Re: <job title as the advert writes it>, <city> (<type>)`, greeting, then:
+One page, 250 to 420 words, from `templates/letter-template.tex`. Short and true is better than full: a sentence that only makes it longer goes. Date, employer with the named contact, a bold line `Re: <job title as the advert writes it>, <city> (<type>)`, greeting, then:
 
 | Paragraph | What it says | Length |
 |---|---|---|
@@ -22,7 +22,7 @@ One page, 330 to 420 words, from `templates/letter-template.tex`. Date, employer
 | 2. **Why this employer** | One true, specific thing this employer builds, sells or does, from a page opened for this letter, and why that is the work the person wants to do | 2 to 4 |
 | 3. **The best proof** | The most relevant thing they did, told as a short story: the problem, what they did, what came of it | 3 to 5 |
 | 4. **How they work** | The way they work, or the second story, with one example | 3 or 4 |
-| 5. **The first weeks** | What they expect to find there and where they would start, said as an expectation and never as a fact about the employer. This shows judgement; it is not a list of the employer's wishes | 2 to 4 |
+| 5. **The first weeks**, only when a fact carries it | Where they would start and why, out of something they did in the same situation before, or said about this job. An expectation, never a fact about the employer. No such fact: leave this paragraph out. A plan that nobody voiced is invented | 2 to 4 |
 | 6. **Practical** | What they want to learn next, once, and only when they have said it; the right to work, when they can start, moving in half a sentence if the city is another one | 2 or 3 |
 | 7. **Last line** | One plain sentence that offers a talk | 1 |
 
@@ -50,11 +50,13 @@ If nothing connects honestly, an exact observation about their work is enough.
 
 ## 5. The story
 
-One situation, not a list. What was the problem, what did the person do, what happened. The result in percent or in plain words, complete: what was measured, by whom, what else changed (Rule 153). With others: say so (Rule 149). Facts only from the master CV. Do not repeat a sentence of the CV.
+One situation, not a list. What was the problem, what did the person do, what happened. The result in percent or in plain words, complete: what was measured, where, by whom, and what else changed, if something did (Rule 153). "On our test system" stays in the sentence. "Nothing else changed at the same time" sounds like a defence and stays out. With others: say so (Rule 149). Facts only from the master CV. Do not repeat a sentence of the CV.
 
 ## 6. Tone
 
 - Short sentences. The words the person would use when talking.
+- No general truths ("People who use a tool every day notice at once when it is slow"). Every sentence is about this person or this employer.
+- Nothing that can be read as work for this employer: not "I have worked on the workflows in GitHub Actions", but "at my present company I moved nine workflows to GitHub Actions".
 - Modest: "I think I can help with", "I would like to learn". In many countries, the Nordic ones among them, praise of oneself works against the writer.
 - No banned phrase (Rule 152.6), no long dash (Rule 2), no confession (Rule 152.7), no sentence out of the advert.
 - The product names of tools stand in the CV. In the letter say what was done with them, except for the one or two tools the job is about.
@@ -70,10 +72,10 @@ One situation, not a list. What was the problem, what did the person do, what ha
 
 ## 8. Before you call it finished
 
-1. One page, 330 to 420 words, no line past the margin (`python scripts/build_pdf.py cvs/<company>/<role>/cover_letter.tex`).
+1. One page, 250 to 420 words, no line past the margin (`python scripts/build_pdf.py cvs/<company>/<role>/cover_letter.tex`).
 2. The first sentence says who the person is.
 3. The second paragraph would be wrong for any other employer.
-4. Every fact stands in the master CV or on the page you opened.
+4. Every fact stands in the master CV or on the page you opened, and every wish, plan and reason was said by the person.
 5. No six words in a row from the advert.
 6. Employer, job title and contact are spelled exactly.
 7. Read it aloud. What sounds written is said more simply.
