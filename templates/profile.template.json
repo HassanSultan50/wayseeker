@@ -1,0 +1,28 @@
+{
+  "_help": [
+    "The settings the scripts read. The setup copies this file to search-and-apply/profile.json and fills it in. A finished example: example/profile.json",
+    "Check it after every change: python scripts/lib/settings.py (the last line must be: profile: ok). Lines that begin with _ are notes",
+    "candidate.file_name: the name in the names of the PDF files, plain letters and hyphens: Maria-Silva",
+    "home: country in English, code with two letters (pt), city, timezone (Europe/Lisbon)",
+    "regions: home first, then where remote jobs are welcome from, in this order; only [\"home\"] when none are",
+    "lanes: one for each kind of job; id is a short word, titles are the job titles as adverts write them, families are one to three short words for the trade",
+    "fit_floor: applications are built from this score on; your_call_floor: from here up to the floor you decide; below it nothing is built",
+    "languages: level is A1, A2, B1, B2, C1, C2 or native",
+    "linkedin.mode: off (nothing is sent), draft (you click yourself) or live; only you change it, see Rule 166",
+    "schedule: used only after you switched scheduled runs on, see scripts/schedule/README.md",
+    "cv_headings (only when your CV has other headings than the template): {\"skills\": [\"Osaaminen\"], \"experience\": [\"Työkokemus\"], \"education\": [\"Koulutus\"]}"
+  ],
+  "schema": 1,
+  "candidate": {"file_name": ""},
+  "home": {"country": "", "code": "", "city": "", "timezone": ""},
+  "regions": ["home", "eu", "us", "row"],
+  "lanes": [
+    {"id": "main", "name": "Main lane", "titles": [], "families": ["other"]}
+  ],
+  "fit_floor": 7.0,
+  "your_call_floor": 5.0,
+  "cv_max_pages": 1,
+  "languages": [],
+  "linkedin": {"mode": "off", "per_run": 3, "per_day": 5, "per_week": 20, "openers_per_day": 5, "withdraw_after_days": 21},
+  "schedule": {"enabled": false, "times": ["08:00"], "weekdays_only": true}
+}

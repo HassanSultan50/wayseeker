@@ -1,0 +1,78 @@
+%-------------------------------------------------------------------------------
+% Example: the letter of a fictional person to a fictional employer, made from templates/letter-template.tex.
+%-------------------------------------------------------------------------------
+\documentclass[11pt,a4paper]{article}
+\usepackage[top=2.3cm,bottom=2.3cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage{cmap}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \DeclareUnicodeCharacter{0218}{\c S}\DeclareUnicodeCharacter{0219}{\c s}% Romanian letters
+  \DeclareUnicodeCharacter{021A}{\c T}\DeclareUnicodeCharacter{021B}{\c t}
+  \usepackage{microtype}
+  \DisableLigatures[f]{encoding = *, family = *}
+  % The text inside the PDF: real letters and real spaces, so that machines read it correctly
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+  \pdfmapfile{=dummy-space.map}
+  \pdfinterwordspaceon
+\else % another alphabet, see above
+  \usepackage{fontspec}
+  \IfFontExistsTF{Arial}{\setmainfont[Ligatures=NoCommon]{Arial}}{\setmainfont[Ligatures=NoCommon]{DejaVu Sans}}
+\fi
+\usepackage{parskip}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\setlength{\parskip}{0.55em}
+\pagestyle{empty}
+\clubpenalty=10000
+\widowpenalty=10000
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\begin{document}
+\raggedright
+
+4 March 2027
+
+Keksitty Hoiva Oy\\
+Maija Meikäläinen, Payroll Manager
+
+\textbf{Re: Payroll Specialist, Turku (full-time, permanent)}
+
+Dear Maija Meikäläinen,
+
+My name is Sam Example. I am a payroll specialist with four years in two manufacturing companies, and I hold a
+diploma in accounting. I am applying for the payroll job in your team in Turku.
+
+Your news page says that your home care team has recorded its hours on the phone since January, at the client's
+door, and that they reach payroll the same evening. That caught my eye, because most of the wrong payslips I have
+seen began with an hour that somebody wrote down days later. In the same year your three sites move into one
+payroll system. Somebody has to look closely at what comes out at the other end, and I would like to do that.
+
+Last year my present company changed its payroll system, for two sites and three shifts. The human resources
+manager led the project and the supplier set the system up. My part was to find the differences before our people
+did. I laid the old payslips beside the new ones in two test rounds, wrote down everything that did not match, and
+went through the list with the supplier. By the manager's count, the first month went out without a wrong payment.
+
+I like check lists, and I like to talk to people before something goes wrong. In my first payroll job the same few
+mistakes in the recorded hours came back every month. I sat down with the shift leaders, made a short weekly list,
+and we looked at the entries together before the payroll was closed. A year later the payroll manager
+counted clearly fewer corrections after payday. The company had also made its rules for time recording simpler that
+spring, so it was not the list alone.
+
+In Turku I expect to meet three sites with three habits, and allowances that carry the same name but mean slightly
+different things. I would begin with the team leaders of each site, learn how a shift becomes pay there, and have a
+first list of differences ready before the first test run.
+
+Next I want to get to know the agreement for private social services as well as I know the one for the technology
+industry. I can start on 1 May. I live in Pori and will move to Turku for this job.
+
+I can come to Turku any afternoon and show how I compare two systems.
+
+Kind regards,
+
+Sam Example
+
+\end{document}

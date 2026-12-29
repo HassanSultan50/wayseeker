@@ -1,0 +1,60 @@
+# Everything about you stays out of git: this folder comes from a public repository, and a copy of it is public too.
+# doctor.py warns when git tracks one of these files all the same. How to back them up: README.md, "Back up".
+
+# Your facts and wishes
+/master-cv/
+/knowledge/never-claim.txt
+/knowledge/company-*.md
+/search-and-apply/profile.json
+/search-and-apply/config.md
+/search-and-apply/lanes.md
+/search-and-apply/questions.md
+/profile-updates.md
+
+# Your applications, employers and interviews
+/cvs/
+/search-and-apply/*/
+/interviews/
+
+# Lists, reviews, approvals, drafts, screenshots, progress of the setup
+/state/
+
+# CVs, certificates and pictures that you drop somewhere in this folder
+*.pdf
+*.doc
+*.docx
+*.odt
+*.rtf
+*.pages
+/*.png
+/*.jpg
+/*.jpeg
+/*.heic
+
+# Only for this computer
+/.venv/
+/.tools/
+/.claude/settings.local.json
+/.claude/worktrees/
+/.claude/scheduled_tasks*
+/CLAUDE.local.md
+/.mcp.json
+/.playwright-mcp/
+.env
+.env.*
+
+# Leftovers of programs
+__pycache__/
+*.pyc
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bak
+*.part
+.DS_Store
+Thumbs.db
+desktop.ini

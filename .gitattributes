@@ -1,0 +1,8 @@
+# The same bytes on every system: Windows PowerShell gets its own line ends, everything else those of Linux and macOS.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.docx binary

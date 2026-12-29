@@ -1,0 +1,5 @@
+# Fictional person. The real file is knowledge/never-claim.txt.
+# These terms never stand in Sam's applications. A plain "No" to a question in a form is fine.
+SAP
+bachelor's degree
+certified accountant

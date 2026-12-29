@@ -1,0 +1,12 @@
+# Terms that must never stand in your applications, one per line (Rules 91, 94 to 99).
+# Setup asks you for them. The hook facts_guard and the validators refuse a file that contains one.
+#
+# What belongs here: tools and skills that adverts in your field often ask for and that you do NOT have;
+# degrees, licences and titles you do not have; wrong versions of your job titles.
+# Capital letters make no difference. A line that starts with # is a note.
+#
+# Examples (take away the # and change them):
+# forklift licence
+# SAP
+# master's degree
+# certified accountant

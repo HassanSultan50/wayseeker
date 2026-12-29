@@ -1,0 +1,27 @@
+# Terms of the advert, one per line (knowledge/cv-rules.md section 1).
+# T1 the core, T2 what makes this job different, T3 other tools and tasks in the order of the advert, T4 how they work
+T1: Payroll Specialist
+T1: monthly payroll
+T1: payroll system
+T1: collective agreement
+T1: employment law
+T1: Excel
+T1: Finnish
+T1: English
+T1: Keksitty Hoiva
+T2: change of payroll system
+T2: test rounds
+T2: shift
+T3: payslip
+T3: recorded hours
+T3: absences
+T3: sick pay
+T3: holiday pay
+T3: Incomes Register
+T3: pension
+T3: month-end
+T3: accounting
+T4: questions about pay
+T4: supplier
+T4: Swedish
+# Not in the CV because there is no work behind it: SAP HCM, private social services, health and social care

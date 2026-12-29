@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "PYTHONUTF8": "1"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(python scripts/*)",
+      "Bash(python3 scripts/*)",
+      "PowerShell(python scripts/*)",
+      "WebFetch",
+      "WebSearch",
+      "Edit(/cvs/**)",
+      "Edit(/interviews/**)",
+      "Edit(/knowledge/company-*.md)",
+      "Edit(/knowledge/never-claim.txt)",
+      "Edit(/master-cv/**)",
+      "Edit(/profile-updates.md)",
+      "Edit(/search-and-apply/**)",
+      "Edit(/state/**)",
+      "Skill(setup)",
+      "Skill(search-and-apply)",
+      "Skill(search-and-apply *)",
+      "Skill(check-responses)",
+      "Skill(interview-prep *)",
+      "Skill(update-profile *)"
+    ],
+    "ask": [
+      "Bash(*application_gate.py *--approve*)",
+      "PowerShell(*application_gate.py *--approve*)",
+      "Bash(*outreach_gate.py approve*)",
+      "PowerShell(*outreach_gate.py approve*)"
+    ],
+    "deny": [
+      "Read(//**/.env)",
+      "Read(//**/.env.*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.netrc)",
+      "Read(~/.git-credentials)",
+      "Read(~/.claude/.credentials.json)",
+      "Read(~/Library/Keychains/**)",
+      "Read(~/Library/Cookies/**)",
+      "Read(~/Library/Application Support/Google/Chrome/**)",
+      "Read(~/Library/Application Support/Microsoft Edge/**)",
+      "Read(~/Library/Application Support/BraveSoftware/**)",
+      "Read(~/Library/Application Support/Firefox/**)",
+      "Read(~/AppData/Local/Google/Chrome/User Data/**)",
+      "Read(~/AppData/Local/Microsoft/Edge/User Data/**)",
+      "Read(~/AppData/Local/BraveSoftware/**)",
+      "Read(~/AppData/Roaming/Mozilla/**)",
+      "Read(~/AppData/Local/Microsoft/Credentials/**)",
+      "Read(~/AppData/Roaming/Microsoft/Credentials/**)",
+      "Read(~/AppData/Roaming/Microsoft/Protect/**)",
+      "Read(~/.config/google-chrome/**)",
+      "Read(~/.config/chromium/**)",
+      "Read(~/.config/microsoft-edge/**)",
+      "Read(~/.config/BraveSoftware/**)",
+      "Read(~/.mozilla/**)",
+      "Read(~/.local/share/keyrings/**)"
+    ]
+  }
+}

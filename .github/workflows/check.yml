@@ -1,0 +1,126 @@
+# Installs Wayseeker on fresh computers the way a new person does, then tests all of it with invented people.
+# It needs no secret, sends nothing and reads no personal data.
+name: check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  setup:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.minutes }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # "missing" names programs that these computers have already and that the installer treats as if they were not there.
+        # "minutes" stops a job that hangs. In a private repository a minute on a Mac costs about ten times a minute on Linux.
+        include:
+          - { name: Windows, os: windows-latest, minutes: 75, missing: python latex browser }
+          - { name: Windows without winget, os: windows-2022, minutes: 75, missing: winget python latex browser }
+          - { name: macOS, os: macos-latest, minutes: 40, missing: browser }
+          - { name: Linux, os: ubuntu-latest, minutes: 40, missing: git browser }
+    env:
+      PYTHONUTF8: "1"
+    defaults:
+      run:
+        shell: bash
+        working-directory: way seeker ä
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: way seeker ä   # a space and a letter with dots, as in many real folders
+          persist-credentials: false
+
+      - name: Take Python 3.12 away, so that the installer has to bring it
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Get-ChildItem C:\hostedtoolcache\windows\Python\3.12.*\x64\python-3.12*.exe -ErrorAction SilentlyContinue |
+            ForEach-Object { Start-Process $_.FullName '/uninstall /quiet' -Wait }
+
+      - name: Say what would be installed
+        run: |
+          case "$RUNNER_OS" in
+            Windows) powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup/install_windows.ps1 -DryRun ;;
+            macOS)   sh scripts/setup/install_mac.sh --dry-run ;;
+            Linux)   sh scripts/setup/install_linux.sh --dry-run ;;
+          esac
+        env:
+          WAYSEEKER_TEST_MISSING: ${{ matrix.missing }}
+
+      - name: Install
+        run: |
+          case "$RUNNER_OS" in
+            Windows) powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup/install_windows.ps1 ;;
+            macOS)   sh scripts/setup/install_mac.sh ;;
+            Linux)   sh scripts/setup/install_linux.sh ;;
+          esac | tee "$RUNNER_TEMP/install.txt"
+        env:
+          WAYSEEKER_TEST_MISSING: ${{ matrix.missing }}
+
+      - name: The start hook makes the word python work in a session
+        run: |
+          python=$(tr -d '\r' < "$RUNNER_TEMP/install.txt" | sed -n 's/^RESULT: OK.* Python for Claude: //p')
+          echo '{}' | PATH=/usr/bin:/bin CLAUDE_ENV_FILE="$RUNNER_TEMP/start.sh" "$python" .claude/hooks/session_start.py
+          PATH=/usr/bin:/bin bash -c '. "$1" && python -c "import pymupdf, sys; print(sys.version, sys.executable)"' - "$RUNNER_TEMP/start.sh"
+          "$python" -c "import os, sys; print(os.path.dirname(sys.executable))" >> "$GITHUB_PATH"
+
+      - name: Install again, now that nothing is missing
+        run: |
+          case "$RUNNER_OS" in
+            Windows) powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup/install_windows.ps1 ;;
+            macOS)   sh scripts/setup/install_mac.sh ;;
+            Linux)   sh scripts/setup/install_linux.sh ;;
+          esac
+
+      - name: Doctor
+        run: python scripts/doctor.py
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: The two example PDFs
+        run: python scripts/build_pdf.py example/pack/cv.tex example/pack/cover_letter.tex
+
+      - name: Self-test with an invented person
+        run: python scripts/self_test.py
+
+      - name: All checks
+        run: python scripts/validation/run_all_checks.py
+
+      - name: Nothing is left that git would take
+        run: |
+          git status --short
+          test -z "$(git status --short)"
+
+      - name: The log of the installer
+        if: failure()
+        run: tail -n 500 state/tmp/install.log
+
+  python:
+    name: Python ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["3.10", "3.14"]   # the oldest that the scripts allow, and a newer one than the installer brings
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.version }}
+      - run: python -m pip install pymupdf
+      - run: python -m unittest discover -s tests -v

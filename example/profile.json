@@ -1,0 +1,31 @@
+{
+  "_note": "Settings of a fictional person. The real file is search-and-apply/profile.json; the setup writes it.",
+  "schema": 1,
+  "candidate": {"file_name": "Sam-Example"},
+  "home": {"country": "Finland", "code": "fi", "city": "Pori", "timezone": "Europe/Helsinki"},
+  "regions": ["home", "eu", "us", "row"],
+  "lanes": [
+    {
+      "id": "payroll",
+      "name": "Payroll",
+      "titles": ["Payroll Specialist", "Payroll Administrator", "Palkanlaskija", "Palkka-asiantuntija"],
+      "families": ["payroll"]
+    },
+    {
+      "id": "accounting",
+      "name": "Accounting",
+      "titles": ["Accountant", "Accounts Payable Specialist", "Kirjanpitäjä", "Reskontranhoitaja"],
+      "families": ["accounting", "finance"]
+    }
+  ],
+  "fit_floor": 7.0,
+  "your_call_floor": 5.0,
+  "cv_max_pages": 1,
+  "languages": [
+    {"name": "English", "level": "C1"},
+    {"name": "Finnish", "level": "B2"},
+    {"name": "Swedish", "level": "A2"}
+  ],
+  "linkedin": {"mode": "off", "per_run": 3, "per_day": 5, "per_week": 20, "openers_per_day": 5, "withdraw_after_days": 21},
+  "schedule": {"enabled": false, "times": ["08:00"], "weekdays_only": true}
+}

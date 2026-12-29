@@ -1,0 +1,69 @@
+%-------------------------------------------------------------------------------
+% Letter template: one page, 330 to 420 words. How to fill it: knowledge/letter-guide.md
+%
+% Copy this file to cvs/<company>/<role>/cover_letter.tex and replace every <...>.
+% Build:  python scripts/build_pdf.py cvs/<company>/<role>/cover_letter.tex   (PAGE_COUNT=1, OVERFULL=0)
+% Letters with accents are typed as they are. Write \& \% \# \_ \$ for these signs. For another alphabet
+% (Greek, Cyrillic) write a new first line into the file, a percent sign followed by   !TEX program = xelatex
+%-------------------------------------------------------------------------------
+\documentclass[11pt,a4paper]{article}
+\usepackage[top=2.3cm,bottom=2.3cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage{cmap}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \DeclareUnicodeCharacter{0218}{\c S}\DeclareUnicodeCharacter{0219}{\c s}% Romanian letters
+  \DeclareUnicodeCharacter{021A}{\c T}\DeclareUnicodeCharacter{021B}{\c t}
+  \usepackage{microtype}
+  \DisableLigatures[f]{encoding = *, family = *}
+  % The text inside the PDF: real letters and real spaces, so that machines read it correctly
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+  \pdfmapfile{=dummy-space.map}
+  \pdfinterwordspaceon
+\else % another alphabet, see above
+  \usepackage{fontspec}
+  \IfFontExistsTF{Arial}{\setmainfont[Ligatures=NoCommon]{Arial}}{\setmainfont[Ligatures=NoCommon]{DejaVu Sans}}
+\fi
+\usepackage{parskip}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\setlength{\parskip}{0.55em}
+\pagestyle{empty}
+\clubpenalty=10000
+\widowpenalty=10000
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\begin{document}
+\raggedright
+
+<Date, for example 3 May 2027>
+
+<Employer, full name>\\
+<Name and job of the contact, or the team that hires>
+
+\textbf{Re: <Job title exactly as the advert writes it>, <City or remote> (<type, for example full-time>)}
+
+Dear <Name, or ``Company team''>,
+
+<1. WHO, two or three plain sentences. My name is Full Name. I am a <trade or training> with <years> years in <kind of work>. I am applying for the <job title> job in your <team or place>.>
+
+<2. WHY THIS EMPLOYER, two to four sentences. One true and specific thing they build, sell or do, from a page opened for this letter, and why this is work you want to do.>
+
+<3. THE BEST PROOF, three to five sentences. One situation as a story: the problem, what you did, what came of it, in percent or in plain words. Facts only from the master CV. Not a sentence of the CV again.>
+
+<4. HOW YOU WORK, three or four sentences, or the second story. One example.>
+
+<5. THE FIRST WEEKS, two to four sentences. What you expect to find there and where you would start.>
+
+<6. PRACTICAL, two or three sentences. What you want to learn next, once, as a direction. The right to work, if it is a question. When you can start. Moving, in half a sentence.>
+
+<7. One closing sentence that offers a talk.>
+
+Kind regards,
+
+Full Name
+
+\end{document}
