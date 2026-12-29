@@ -48,14 +48,14 @@ People at the start of their working life, or whose degree is the main requireme
 
 Never: "Additional Information", "Key Projects", "Selected Projects", "Notable Projects", "Relevant Projects", "References on request", a list of hobbies. Publications and referees only when the advert asks for them.
 
-**A CV in another language** uses the usual headings of that language. Add them once to `search-and-apply/profile.json`, for example `"cv_headings": {"skills": ["Osaaminen"], "experience": ["Työkokemus"], "education": ["Koulutus"]}`; the English ones stay valid. The checks find the skills, the experience and the education by these names.
+**A CV in another language** uses the usual headings of that language. The checks find the skills, the experience and the education by these names and know the usual ones of most European languages. Only when a check does not find a section, add its name to `search-and-apply/profile.json`, for example `"cv_headings": {"skills": ["Was ich kann"]}`; the known ones stay valid.
 
 ## 4. Form
 
 - Copy `templates/cv-template.tex`. Change the text, not the preamble. Single column, A4 (fine in the USA and Canada too, printers fit it to their paper), 10 point, text left aligned. No icons, pictures, columns, coloured boxes.
 - **One page** (`cv_max_pages` in `profile.json`). Too long: cut the weakest bullet or a project. Never a smaller font or narrower margins. Too short: it ends where the proof ends; do not fill.
 - **Header**: name; headline; city and country, email, phone; links that help (LinkedIn, a portfolio). The city is where the person lives now, whatever the city of the job; moving is a sentence in the letter. No permit, language or availability lines, no birth date, no photo, no family status.
-- **Headline**: the advert's job title, then up to three focus areas of this advert: `Payroll Specialist | Monthly Payroll, Employment Law and Reporting`.
+- **Headline**: the advert's job title, then up to three focus areas of this advert: `Payroll Specialist | Monthly Payroll, Employment Law and Reporting`. A title that the advert writes in two forms, such as `Contabilista Certificado(a)` or `Entwickler (m/w/d)`, stands in the one form the person uses. Ask once and note the answer in section 1 of the master CV; never guess it from the name.
 - **Build** with `python scripts/build_pdf.py cvs/<company>/<role>/cv.tex`. It prints the number of pages and of lines past the margin: 1 and 0.
 - Dates in one form in the whole CV: `Mar 2023 -- Aug 2025`, `Mar 2023 -- Present`. In another language the month is best a word of that language, short or full: `maalis 2023 -- elo 2025`. Figures are fine where they are usual: `3/2023 -- 8/2025`, `03.2023 -- 08.2025`.
 - In LaTeX write `\&`, `\%`, `\#`, `\_` and `\$` for these signs. Letters with accents are typed as they are.
@@ -73,7 +73,7 @@ Never: "Additional Information", "Key Projects", "Selected Projects", "Notable P
 
 - Every bullet starts with a verb and says something that could be checked. No remarks beside the matter ("most of my work", "with nothing else changed").
 - **A change is a percentage, a size is plain words** (Rule 153). "Cut the closing time by about a third." "Several hundred deliveries a day." Not the internal figure of an old employer. A number is never invented; when a real one is missing, ask the person in `profile-updates.md` and write the bullet without it.
-- **Tell a result completely**: what was measured, where, by whom or with what, and what else changed, if something did. A result from a test system, one place or a short time says so in the same line. "Errors in the monthly report fell by about half after we changed the template and I checked the entries weekly" names both causes. "I cut errors by half" does not.
+- **Tell a result completely**: what was measured, where, by whom or with what, and what else changed, if something did. A result from a test system, one place or a short time says so in the same line. "Errors in the monthly report fell by about half after we changed the template and I checked the entries weekly" names both causes. "I cut errors by half" does not. An estimate says so once, in two or three words ("by my own estimate"); a remark that nobody else measured it is not added.
 - **Say who did what** (Rule 149). "Built", "led" and "designed" only for what the person themselves built, led or designed. With others: "with a team of four", "took part in". What a tool, an AI assistant, a template or a bought service did is "set up", "used" or "checked".
 - Tools the person works with are skills and stay. Names of products that only sit inside a result are replaced by what they do.
 - Say the thing under the advert's name when the work is the same: "stock control" and "inventory management" are one task. When it is not the same, it is a neighbouring skill and is called what it was.

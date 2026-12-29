@@ -39,6 +39,24 @@ DEFAULTS = {
                     "experience": ["Work Experience", "Research Experience", "Experience", "Employment"],
                     "education": ["Education"]},
 }
+# The usual titles in other languages, so that nobody has to teach them to the checks. The person's own names come first.
+OTHER_LANGUAGES = {
+    "skills": ["Competências", "Competências Técnicas", "Competencias", "Habilidades", "Aptitudes", "Compétences", "Compétences Techniques", "Kenntnisse",
+               "Fachkenntnisse", "Kenntnisse und Fähigkeiten", "Fähigkeiten", "Kompetenzen", "Competenze", "Competenze Tecniche", "Vaardigheden", "Kompetenser",
+               "Kompetens", "Färdigheter", "Ferdigheter", "Kompetanse", "Kompetencer", "Færdigheder", "Osaaminen", "Taidot", "Umiejętności", "Dovednosti",
+               "Zručnosti", "Készségek", "Competențe", "Oskused", "Prasmes", "Įgūdžiai", "Beceriler", "Yetenekler", "Δεξιότητες", "Навички", "Навыки", "Умения"],
+    "experience": ["Experiência Profissional", "Experiência", "Experiencia Profesional", "Experiencia Laboral", "Experiencia", "Expérience Professionnelle",
+                   "Expériences Professionnelles", "Expérience", "Expériences", "Berufserfahrung", "Beruflicher Werdegang", "Esperienza Professionale",
+                   "Esperienze Professionali", "Esperienza Lavorativa", "Werkervaring", "Arbetslivserfarenhet", "Yrkeserfarenhet", "Arbeidserfaring",
+                   "Yrkeserfaring", "Erhvervserfaring", "Työkokemus", "Doświadczenie Zawodowe", "Doświadczenie", "Pracovní Zkušenosti", "Pracovné Skúsenosti",
+                   "Munkatapasztalat", "Szakmai Tapasztalat", "Experiență Profesională", "Töökogemus", "Darba Pieredze", "Darbo Patirtis", "İş Deneyimi",
+                   "Επαγγελματική Εμπειρία", "Досвід Роботи", "Опыт Работы", "Професионален Опит"],
+    "education": ["Formação", "Formação Académica", "Formação Acadêmica", "Educação", "Formación", "Formación Académica", "Educación", "Formation", "Formations",
+                  "Ausbildung", "Ausbildung und Studium", "Studium und Ausbildung", "Studium", "Bildungsweg", "Istruzione", "Istruzione e Formazione",
+                  "Formazione", "Opleiding", "Opleidingen", "Utbildning", "Utdanning", "Utdannelse", "Uddannelse", "Koulutus", "Wykształcenie", "Vzdělání",
+                  "Vzdelanie", "Tanulmányok", "Végzettség", "Educație", "Studii", "Haridus", "Izglītība", "Išsilavinimas", "Eğitim", "Εκπαίδευση", "Освіта",
+                  "Образование"],
+}
 LINKEDIN_MODES = ("off", "draft", "live")
 LEVELS = ("a1", "a2", "b1", "b2", "c1", "c2", "native")
 ID = re.compile(r"[a-z0-9][a-z0-9_-]*")
@@ -227,9 +245,9 @@ def file_name() -> str:
 
 
 def cv_headings() -> dict:
-    """The names of the CV's sections: the person's own (cv_headings, for a CV in another language) and the English ones."""
+    """The names of the CV's sections: the person's own (cv_headings), the English ones and the usual ones of other languages."""
     own, english = load()["cv_headings"], DEFAULTS["cv_headings"]
-    return {k: own[k] + [name for name in english[k] if name not in own[k]] for k in english}
+    return {k: list(dict.fromkeys(own[k] + english[k] + OTHER_LANGUAGES[k])) for k in english}
 
 
 def standing_answers() -> dict:

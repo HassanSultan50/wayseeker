@@ -150,7 +150,6 @@ class OneMistake(Folder):
 
     def test_an_application_in_another_language(self):
         """The word lists are English; the facts, the pages and the copied sentences count in every language."""
-        self.edit("search-and-apply/profile.json", lambda p: p.update(cv_headings={"skills": ["Competências"], "experience": ["Experiência Profissional"], "education": ["Formação"]}))
         self.change(META, "**language:** en", "**language:** pt")
         for old, new in ((r"\section{Skills}", r"\section{Compet\^{e}ncias}"), (r"\section{Work Experience}", r"\section{Experiência Profissional}"), (r"\section{Education}", r"\section{Forma\c{c}\~{a}o}")):
             self.change(CV, old, new)
@@ -159,6 +158,15 @@ class OneMistake(Folder):
         self.assertEqual(self.after(CV, LINE, "Processamento salarial mensal de duas empresas, TODO o mês")["fails"], ["cv.pdf: 'TODO' is a placeholder (Rule 20)"])
         self.fails("does not stand in section 4", CV, r"{M\"akel\"a Metalli Oy}{Tampere}", "{Aço Nórdico Lda}{Tampere}")
         self.fails("numbers that stand neither", CV, LINE, "Processamento salarial de 350 pessoas.")
+
+    def test_a_section_name_of_ones_own(self):
+        """The usual names of other languages are known; any other one counts once it stands in profile.json (Rule 102)."""
+        self.change(META, "**language:** en", "**language:** de")
+        self.change(CV, r"\section{Skills}", r"\section{Was ich kann}")
+        self.build()
+        self.assertIn("no section for the skills", " ".join(self.verdict(CHECK, PACK)["fails"]))
+        self.edit("search-and-apply/profile.json", lambda p: p.update(cv_headings={"skills": ["Was ich kann"]}))
+        self.assertEqual(self.verdict(CHECK, PACK)["fails"], [])
 
 
     def test_dates_in_figures(self):

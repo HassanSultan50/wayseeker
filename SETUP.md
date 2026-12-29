@@ -59,7 +59,7 @@ Say first: what comes (Python, a program that makes PDFs, Git, and Chrome when t
 
 With `-DryRun` (Windows) or `--dry-run` it only says what it would do.
 
-- **Run it in the background**, because a command in the foreground is stopped after ten minutes. Look at its output now and then; the details stand in `state/tmp/install.log`. Never start it twice at the same time.
+- **Run it in the background**, because a command in the foreground is stopped after ten minutes. Look at its output now and then; the details stand in `state/tmp/install.log`. Never start it twice at the same time. In your report say only what its lines say: `there` was on the computer before, `installed` is new.
 - While it runs, ask the person to look for their CV as a file (step 6).
 - It installs only what is missing, into the person's own folders where that is possible, and may be repeated at any time.
 - Install nothing by a second way beside it (Homebrew, an app store): then programs are there twice, and the checks look at the wrong one.

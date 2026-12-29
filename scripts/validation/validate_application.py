@@ -17,8 +17,8 @@ a bar in a sentence, a banned phrase, a confession; passages copied from the adv
 blocker, a missing line in meta-data.md; nobody named in reach.md. A WARNING is read and decided.
 
 Word lists (banned phrases, confessions, claims of years) are English and count only for an English pack: the line
-"> **language:** fi" in meta-data.md turns them off. Everything else is checked in every language; a CV in another
-language names its sections in cv_headings of profile.json.
+"> **language:** fi" in meta-data.md turns them off. Everything else is checked in every language; the
+usual section names of other languages are known (scripts/lib/settings.py).
 """
 import argparse
 import json
@@ -310,7 +310,7 @@ def check_headings(p: Pack, out: Findings) -> dict:
     if p.tex[packs.CV]:
         for kind, need in (("skills", True), ("experience", False), ("education", False)):
             if not found[kind]:
-                out.add(need, f"cv.tex has no section for the {kind} under a known name ({', '.join(own[kind][:3])}); a CV in another language adds its names to cv_headings in profile.json (Rule 102)")
+                out.add(need, f"cv.tex has no section for the {kind} under a known name ({', '.join(own[kind][:3])}); the usual names of other languages are known, any other name goes into cv_headings of profile.json (Rule 102)")
     return found
 
 

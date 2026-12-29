@@ -10,7 +10,7 @@
     "languages: level is A1, A2, B1, B2, C1, C2 or native",
     "linkedin.mode: off (nothing is sent), draft (you click yourself) or live; only you change it, see Rule 166",
     "schedule: used only after you switched scheduled runs on, see scripts/schedule/README.md",
-    "cv_headings (only when your CV has other headings than the template): {\"skills\": [\"Osaaminen\"], \"experience\": [\"Työkokemus\"], \"education\": [\"Koulutus\"]}"
+    "cv_headings (only when a check does not find a section of your CV; the usual names of most European languages are known): {\"skills\": [\"Was ich kann\"]}"
   ],
   "schema": 1,
   "candidate": {"file_name": ""},
